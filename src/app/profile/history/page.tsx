@@ -156,14 +156,14 @@ export default function HistoryPage() {
                                         <TableCell>{p.activityDetails ? `${format(new Date(p.activityDetails.date), "PPP")} at ${p.activityDetails.time}` : '-'}</TableCell>
                                         <TableCell>
                                             <Badge variant={p.status === 'completed' ? 'default' : 'secondary'} className={p.status === 'completed' ? "bg-green-600/20 text-green-700" : ""}>
-                                                {p.status}
+                                                {p.status || 'registered'}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
                                             {p.participationDate ? format(new Date(p.participationDate.seconds * 1000), "PPP") : '-'}
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            {p.status === 'registered' && (
+                                            {p.status === 'registered' ? (
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
                                                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
@@ -189,15 +189,14 @@ export default function HistoryPage() {
                                                         </AlertDialogFooter>
                                                     </AlertDialogContent>
                                                 </AlertDialog>
-                                            )}
-                                             {p.status === 'completed' && (
+                                            ) : p.status === 'completed' ? (
                                                 <Button variant="outline" size="sm" asChild>
                                                     <Link href={`/profile/certificates/${p.activityId}`}>
                                                         <FileText className="mr-2 h-4 w-4" />
                                                         Certificate
                                                     </Link>
                                                 </Button>
-                                            )}
+                                            ) : null}
                                         </TableCell>
                                     </TableRow>
                                 ))}
