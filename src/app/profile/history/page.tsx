@@ -26,6 +26,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Trash2, User, Phone } from "lucide-react";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 
 interface EnrichedParticipation extends ActivityParticipation {
@@ -51,21 +53,27 @@ export default function HistoryPage() {
     const handleDelete = async (participationId: string) => {
         if (!firestore) return;
         const docRef = doc(firestore, 'activityParticipations', participationId);
-        try {
-            await deleteDoc(docRef);
+        
+        deleteDoc(docRef)
+          .then(() => {
             toast({
                 title: "Cancellation Successful",
                 description: "You have been removed from the activity.",
             });
-            // The real-time listener from useCollection will automatically update the UI
-        } catch (error) {
-            console.error("Error cancelling participation:", error);
+          })
+          .catch((serverError) => {
+            // The UI will show a generic error via toast, but the dev console will have the rich error.
             toast({
                 variant: "destructive",
                 title: "Cancellation Failed",
                 description: "There was an error cancelling your participation. Please try again.",
             });
-        }
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+          });
     };
 
 
