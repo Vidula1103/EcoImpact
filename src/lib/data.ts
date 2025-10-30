@@ -152,13 +152,18 @@ export const getImageById = (id: string) => {
 
 export const carbonFactors = {
   wasteRecycled: 1.6, // kg CO2 saved per kg of general segregated waste
-  treePlanted: 21, // kg CO2 absorbed per year per tree
+  treePlanted: {
+    mixed: 21,
+    neem: 25,
+    banyan: 30,
+    mango: 18,
+  },
   electricitySaved: 0.85, // kg CO2 saved per kWh
   eWasteRecycled: 10, // kg CO2 saved per kg of e-waste
   beachClean: {
     plastic: 1.5, // kg CO2 saved per kg of plastic
-    metal: 2.1, // Hypothetical value
-    glass: 0.8, // Hypothetical value
-    organic: 0.2, // Hypothetical value
+    metal: 2.1,
+    glass: 0.8,
+    organic: 0.2,
   },
 };

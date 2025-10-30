@@ -24,8 +24,13 @@ export default function TreePlantationForm() {
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
-    return trees * carbonFactors.treePlanted;
-  }, [trees]);
+    const factor = carbonFactors.treePlanted[treeSpecies as keyof typeof carbonFactors.treePlanted] || carbonFactors.treePlanted.mixed;
+    return trees * factor;
+  }, [trees, treeSpecies]);
+  
+  const selectedFactor = useMemo(() => {
+    return carbonFactors.treePlanted[treeSpecies as keyof typeof carbonFactors.treePlanted] || carbonFactors.treePlanted.mixed;
+  }, [treeSpecies]);
 
   const handleSave = () => {
     toast({
@@ -126,7 +131,7 @@ export default function TreePlantationForm() {
           <p className="text-muted-foreground">Total CO₂ Saved Annually</p>
           <p className="text-6xl font-bold text-primary">{co2Savings.toFixed(2)} kg</p>
           <p className="text-muted-foreground max-w-xs">
-            Each tree absorbs approximately {carbonFactors.treePlanted} kg of CO₂ per year. Your contribution is making a long-term impact!
+            Each {treeSpecies.charAt(0).toUpperCase() + treeSpecies.slice(1)} tree absorbs approximately {selectedFactor} kg of CO₂ per year. Your contribution is making a long-term impact!
           </p>
         </CardContent>
         <CardFooter>
