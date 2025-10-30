@@ -12,17 +12,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from 'next/link';
-import { LayoutDashboard, BookOpenText, Award, BarChart, LogOut, User } from 'lucide-react';
+import { LayoutDashboard, BookOpenText, Award, BarChart, LogOut, User, Shield } from 'lucide-react';
 import { useAuth, useUser } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
 export default function UserNav() {
   const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
   const { toast } = useToast();
+
+  const isAdminSection = pathname.startsWith('/admin');
 
   const handleSignOut = async () => {
     try {
@@ -40,6 +43,41 @@ export default function UserNav() {
       });
     }
   };
+  
+  const handleAdminLogout = () => {
+    sessionStorage.removeItem('isAdminAuthenticated');
+    toast({
+      title: "Admin Logout",
+      description: "You have been logged out of the admin panel.",
+    });
+    router.push('/admin/login');
+  };
+
+  if (isAdminSection) {
+      return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Avatar className="h-10 w-10">
+                    <AvatarFallback><Shield /></AvatarFallback>
+                </Avatar>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">Administrator</p>
+                    </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleAdminLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Logout</span>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+      )
+  }
 
   if (!user) {
     return null;
@@ -104,5 +142,3 @@ export default function UserNav() {
     </DropdownMenu>
   );
 }
-
-    

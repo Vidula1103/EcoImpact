@@ -19,8 +19,7 @@ import Logo from "@/components/layout/logo"
 import { BarChart, ListTodo, Users, Home } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import UserNav from "@/components/layout/user-nav"
-import { useUser } from "@/firebase"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 const adminNavItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: BarChart },
@@ -31,21 +30,44 @@ const adminNavItems = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter();
-  const { user, isUserLoading } = useUser();
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router]);
+    setIsClient(true);
+  }, []);
 
-  if (isUserLoading || !user) {
-    return (
+  useEffect(() => {
+    if (isClient) {
+      const isAdminAuthenticated = sessionStorage.getItem('isAdminAuthenticated');
+      if (!isAdminAuthenticated && pathname !== '/admin/login') {
+        router.push('/admin/login');
+      }
+    }
+  }, [isClient, pathname, router]);
+
+  // Render a loading state on the server and before the client-side check
+  if (!isClient) {
+     return (
         <div className="flex h-screen items-center justify-center">
             <p>Loading...</p>
         </div>
     )
   }
+
+  // If on the login page, render it without the admin layout
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+  
+  // After client-side check, if not authenticated, show loading until redirect happens
+  if (!sessionStorage.getItem('isAdminAuthenticated')) {
+     return (
+        <div className="flex h-screen items-center justify-center">
+            <p>Redirecting to login...</p>
+        </div>
+    )
+  }
+
 
   return (
     <SidebarProvider>
@@ -93,5 +115,3 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </SidebarProvider>
   )
 }
-
-    
