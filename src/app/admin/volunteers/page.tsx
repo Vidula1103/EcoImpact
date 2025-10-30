@@ -33,6 +33,7 @@ type Volunteer = {
     email: string;
     phone: string;
     city: string;
+    interests: string[];
     joinedDate?: {
         seconds: number;
         nanoseconds: number;
@@ -76,6 +77,11 @@ export default function AdminVolunteersPage() {
                 handleCancelEdit(); // Exit editing mode
             })
             .catch((serverError) => {
+                toast({
+                    variant: "destructive",
+                    title: "Update Failed",
+                    description: "Could not update volunteer information.",
+                });
                 const permissionError = new FirestorePermissionError({
                     path: volunteerRef.path,
                     operation: 'update',
