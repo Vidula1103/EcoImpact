@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Trash2, Save, XCircle } from "lucide-react";
+import { MoreHorizontal, Edit, Trash2, XCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc } from "firebase/firestore";
@@ -95,20 +95,27 @@ export default function AdminVolunteersPage() {
 
     const handleDelete = async (volunteerId: string) => {
         if (!firestore) return;
-        try {
-            await deleteDoc(doc(firestore, "volunteers", volunteerId));
-            toast({
-                title: "Volunteer Removed",
-                description: "The volunteer has been successfully removed from the database.",
+        const docRef = doc(firestore, "volunteers", volunteerId);
+
+        deleteDoc(docRef)
+            .then(() => {
+                toast({
+                    title: "Volunteer Removed",
+                    description: "The volunteer has been successfully removed from the database.",
+                });
+            })
+            .catch((serverError) => {
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: "Failed to remove the volunteer. Please try again.",
+                });
+                const permissionError = new FirestorePermissionError({
+                    path: docRef.path,
+                    operation: 'delete',
+                });
+                errorEmitter.emit('permission-error', permissionError);
             });
-        } catch (error) {
-            console.error("Error removing volunteer: ", error);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Failed to remove the volunteer. Please try again.",
-            });
-        }
     };
 
 
@@ -165,10 +172,6 @@ export default function AdminVolunteersPage() {
                             <TableCell><Input name="city" value={editFormData.city} onChange={handleFormChange} className="h-8"/></TableCell>
                             <TableCell>{volunteer.joinedDate ? new Date(volunteer.joinedDate.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                             <TableCell className="text-right space-x-2">
-                                <Button size="sm" onClick={handleUpdate}>
-                                    <Save className="mr-2 h-4 w-4"/>
-                                    Update
-                                </Button>
                                 <Button variant="ghost" size="icon" onClick={handleCancelEdit}>
                                     <XCircle className="h-4 w-4" />
                                 </Button>
