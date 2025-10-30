@@ -38,7 +38,7 @@ export const activities: Activity[] = [
     imageId: 'activity-tree-plantation',
     leader: {
       name: 'Alex Johnson',
-      contact: 'alex.j@example.com',
+      contact: 'alex.j@example.com / 555-123-4567',
       imageId: 'volunteer-1',
     },
   },
@@ -53,7 +53,7 @@ export const activities: Activity[] = [
     imageId: 'activity-beach-cleaning',
     leader: {
       name: 'Maria Garcia',
-      contact: 'maria.g@example.com',
+      contact: 'maria.g@example.com / 555-987-6543',
       imageId: 'volunteer-2',
     },
   },
@@ -68,7 +68,7 @@ export const activities: Activity[] = [
     imageId: 'activity-waste-segregation',
     leader: {
       name: 'Alex Johnson',
-      contact: 'alex.j@example.com',
+      contact: 'alex.j@example.com / 555-123-4567',
       imageId: 'volunteer-1',
     },
   },
@@ -83,7 +83,7 @@ export const activities: Activity[] = [
     imageId: 'activity-ewaste-management',
     leader: {
       name: 'Maria Garcia',
-      contact: 'maria.g@example.com',
+      contact: 'maria.g@example.com / 555-987-6543',
       imageId: 'volunteer-2',
     },
   },
@@ -98,7 +98,7 @@ export const activities: Activity[] = [
     imageId: 'activity-awareness-camp',
     leader: {
       name: 'Alex Johnson',
-      contact: 'alex.j@example.com',
+      contact: 'alex.j@example.com / 555-123-4567',
       imageId: 'volunteer-1',
     },
   },
