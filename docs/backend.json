@@ -234,7 +234,7 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
@@ -363,3 +363,4 @@
     "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (queries are not filters), and provide clarity for security rules. It follows the principle of denormalization, segregates data based on access needs, and uses consistent access modeling.\n\n**Authorization Independence:**\n*   User specific data is located under `/users/{userId}` path.\n*   Activity documents will include the `eventLeaderId`, avoiding the need to fetch the event leader's information from a separate document during rule evaluation.\n*   The `ActivityParticipation` is a linking table between `User` and `Activity`. Access control is handled at this level based on the user's authentication status. Additional information can be denormalized inside the `ActivityParticipation` if needed (e.g. the role of a user in the activity, a timestamp).\n*   Global roles are managed through existence checks on the `/roles_admin/{uid}` collection.\n\n**QAPs Support:**\n*   Private user data is stored under `/users/{userId}`, enabling efficient queries based on user ID without exposing private data.\n*   The segregation of data into user-owned and public collections allows for secure and efficient `list` operations. Rules can be applied to entire collections without filtering based on document content.\n\n**Denormalization:** The `Activity` includes the `eventLeaderId` to eliminate `get()` calls in security rules when checking permissions related to the event leader. Also, `ActivityParticipation` allows to include details about the participation itself (e.g. role, a timestamp). This data can be denormalized to avoid `get()` calls when checking permissions related to the activity participation."
   }
 }
+    

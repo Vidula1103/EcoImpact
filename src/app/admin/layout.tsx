@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 
 import {
   Sidebar,
@@ -19,6 +19,8 @@ import Logo from "@/components/layout/logo"
 import { BarChart, ListTodo, Users, Home } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import UserNav from "@/components/layout/user-nav"
+import { useUser } from "@/firebase"
+import { useEffect } from "react"
 
 const adminNavItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: BarChart },
@@ -28,6 +30,22 @@ const adminNavItems = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <p>Loading...</p>
+        </div>
+    )
+  }
 
   return (
     <SidebarProvider>
@@ -75,3 +93,5 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </SidebarProvider>
   )
 }
+
+    

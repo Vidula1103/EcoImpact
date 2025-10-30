@@ -1,23 +1,92 @@
+'use client';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Leaf, Award, Star } from "lucide-react";
+import { useUser, useFirestore } from "@/firebase";
+import { useDoc } from "@/firebase/firestore/use-doc";
+import { doc } from "firebase/firestore";
+import { useMemo } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProfilePage() {
-    const user = { name: "Alex Green", email: "alex.green@example.com", image: "https://picsum.photos/seed/alex/200/200", joined: "January 15, 2023" };
+    const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
+
+    const userDocRef = useMemo(() => {
+        if (!user) return null;
+        return doc(firestore, `users/${user.uid}`);
+    }, [user, firestore]);
+
+    const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+
+    if (isUserLoading || isUserDataLoading) {
+        return (
+            <div className="space-y-6">
+                <Card>
+                    <CardHeader className="flex flex-col md:flex-row items-start md:items-center gap-6">
+                        <Skeleton className="h-24 w-24 rounded-full" />
+                        <div className="flex-grow space-y-2">
+                            <Skeleton className="h-8 w-48" />
+                            <Skeleton className="h-4 w-64" />
+                            <Skeleton className="h-4 w-40" />
+                        </div>
+                        <Skeleton className="h-10 w-24" />
+                    </CardHeader>
+                </Card>
+                 <div className="grid gap-6 md:grid-cols-3">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Activities Joined</CardTitle>
+                            <Star className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-8 w-12" />
+                            <Skeleton className="h-4 w-32 mt-1" />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Certificates Earned</CardTitle>
+                            <Award className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-8 w-12" />
+                            <Skeleton className="h-4 w-28 mt-1" />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Total CO₂ Saved</CardTitle>
+                            <Leaf className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                             <Skeleton className="h-8 w-20" />
+                            <Skeleton className="h-4 w-36 mt-1" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        );
+    }
+    
+    if (!user || !userData) {
+        return <p>Please log in to view your profile.</p>;
+    }
+
+    const userInitial = user.displayName ? user.displayName.split(' ').map(n => n[0]).join('') : (user.email ? user.email[0].toUpperCase() : 'U');
 
     return (
         <div className="space-y-6">
             <Card>
                 <CardHeader className="flex flex-col md:flex-row items-start md:items-center gap-6">
                     <Avatar className="h-24 w-24">
-                        <AvatarImage src={user.image} alt={user.name} />
-                        <AvatarFallback>{user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                        <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? ""} />
+                        <AvatarFallback>{userInitial}</AvatarFallback>
                     </Avatar>
                     <div className="flex-grow">
-                        <h1 className="text-3xl font-bold font-headline">{user.name}</h1>
+                        <h1 className="text-3xl font-bold font-headline">{user.displayName}</h1>
                         <p className="text-muted-foreground">{user.email}</p>
-                        <p className="text-sm text-muted-foreground mt-1">Volunteer since {user.joined}</p>
                     </div>
                     <Button variant="outline">Edit Profile</Button>
                 </CardHeader>
@@ -50,7 +119,7 @@ export default function ProfilePage() {
                         <Leaf className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">450 kg</div>
+                        <div className="text-2xl font-bold">{userData.carbonFootprintSaved?.toLocaleString() ?? 0} kg</div>
                         <p className="text-xs text-muted-foreground">Your personal contribution</p>
                     </CardContent>
                 </Card>
@@ -58,3 +127,5 @@ export default function ProfilePage() {
         </div>
     );
 }
+
+    

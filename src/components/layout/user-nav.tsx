@@ -13,19 +13,48 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from 'next/link';
 import { LayoutDashboard, BookOpenText, Award, BarChart, LogOut, User } from 'lucide-react';
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 export default function UserNav() {
-  // In a real app, user data would come from an auth context/hook
-  const user = { name: "Alex Green", email: "alex.green@example.com", image: "https://picsum.photos/seed/alex/100/100" };
+  const auth = useAuth();
+  const { user } = useUser();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "Signed Out",
+        description: "You have been successfully signed out.",
+      });
+      router.push('/login');
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Sign Out Failed",
+        description: "There was an error signing out. Please try again.",
+      });
+    }
+  };
+
+  if (!user) {
+    return null;
+  }
+  
+  const userInitial = user.displayName ? user.displayName.split(' ').map(n => n[0]).join('') : (user.email ? user.email[0].toUpperCase() : 'U');
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={user.image} alt={user.name} />
+            <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? ""} />
             <AvatarFallback>
-              {user.name.split(' ').map(n => n[0]).join('')}
+              {userInitial}
             </AvatarFallback>
           </Avatar>
         </Button>
@@ -33,7 +62,7 @@ export default function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{user.displayName}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
             </p>
@@ -67,13 +96,13 @@ export default function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/login">
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>Sign Out</span>
-          </Link>
+        <DropdownMenuItem onClick={handleSignOut}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Sign Out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
+
+    

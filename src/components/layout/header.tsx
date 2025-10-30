@@ -2,24 +2,30 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import Logo from './logo';
 import UserNav from './user-nav';
+import { useUser } from '@/firebase';
+import { Skeleton } from '../ui/skeleton';
 
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/activities', label: 'Activities' },
   { href: '/calculator', label: 'Carbon Calculator' },
   { href: '/volunteer', label: 'Volunteer' },
-  { href: '/admin/dashboard', label: 'Admin' },
 ];
+
+const adminLink = { href: '/admin/dashboard', label: 'Admin' };
+
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
-  // Mock login state. In a real app, this would come from an auth context.
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const { user, isUserLoading } = useUser();
+
+  const allNavLinks = user ? [...navLinks, adminLink] : navLinks;
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -42,7 +48,7 @@ export default function Header() {
                 <Logo />
               </div>
               <nav className="flex flex-col gap-4">
-                {navLinks.map(({ href, label }) => (
+                {allNavLinks.map(({ href, label }) => (
                   <Link
                     key={href}
                     href={href}
@@ -61,7 +67,7 @@ export default function Header() {
           {/* Desktop Nav */}
           <div className="w-full flex-1 md:w-auto md:flex-none">
              <nav className="hidden items-center gap-6 text-sm md:flex">
-                {navLinks.map(({ href, label }) => (
+                {allNavLinks.map(({ href, label }) => (
                   <Link
                     key={href}
                     href={href}
@@ -74,7 +80,9 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-2">
-            {isLoggedIn ? (
+            {isUserLoading ? (
+              <Skeleton className="h-10 w-10 rounded-full" />
+            ) : user ? (
               <UserNav />
             ) : (
               <Button asChild>
@@ -87,3 +95,5 @@ export default function Header() {
     </header>
   );
 }
+
+    
