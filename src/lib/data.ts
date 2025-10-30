@@ -164,6 +164,7 @@ export const carbonFactors = {
     laptop: 25,
     battery: 5,
     appliance: 8,
+    mixed: 12.5,
   },
   beachClean: {
     plastic: 1.5, // kg CO2 saved per kg of plastic

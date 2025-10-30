@@ -74,6 +74,7 @@ export default function EwasteManagementForm() {
                 <SelectItem value="laptop">Laptop</SelectItem>
                 <SelectItem value="battery">Battery</SelectItem>
                 <SelectItem value="appliance">Appliance</SelectItem>
+                <SelectItem value="mixed">Mixed Devices</SelectItem>
               </SelectContent>
             </Select>
           </div>
