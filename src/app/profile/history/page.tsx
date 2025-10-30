@@ -2,7 +2,6 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, doc, getDoc } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
@@ -11,6 +10,12 @@ import { activities as staticActivities } from '@/lib/data';
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { format } from "date-fns";
+
+interface EnrichedParticipation extends ActivityParticipation {
+    activityDetails?: Activity;
+}
 
 export default function HistoryPage() {
     const { user, isUserLoading } = useUser();
@@ -24,7 +29,7 @@ export default function HistoryPage() {
 
     const { data: participations, isLoading: areParticipationsLoading } = useCollection<ActivityParticipation>(userParticipationQuery);
 
-    const [activityDetails, setActivityDetails] = useState<Record<string, Activity>>({});
+    const [enrichedParticipations, setEnrichedParticipations] = useState<EnrichedParticipation[]>([]);
     const [isActivityLoading, setIsActivityLoading] = useState(false);
 
     // 2. Fetch details for each participated activity
@@ -32,75 +37,93 @@ export default function HistoryPage() {
         if (participations && participations.length > 0) {
             const fetchActivityDetails = async () => {
                 setIsActivityLoading(true);
-                const details: Record<string, Activity> = {};
-                const activityIds = participations.map(p => p.activityId);
-
-                // For this example, we'll find the activity from the static data.
-                // In a real app, you would fetch each activity doc from Firestore.
-                // For example:
-                // for (const id of activityIds) {
-                //     const docRef = doc(firestore, 'activities', id);
-                //     const docSnap = await getDoc(docRef);
-                //     if (docSnap.exists()) {
-                //         details[id] = { id: docSnap.id, ...docSnap.data() } as Activity;
-                //     }
-                // }
-
-                for (const id of activityIds) {
-                    const activity = staticActivities.find(a => a.id === id);
-                    if (activity) {
-                        details[id] = activity;
-                    }
-                }
+                const enrichedData: EnrichedParticipation[] = await Promise.all(
+                    participations.map(async (p) => {
+                        // For this example, we'll find the activity from the static data.
+                        // In a real app, you would fetch each activity doc from Firestore.
+                        const activity = staticActivities.find(a => a.id === p.activityId);
+                        
+                        // If you were fetching from Firestore:
+                        // const docRef = doc(firestore, 'activities', p.activityId);
+                        // const docSnap = await getDoc(docRef);
+                        // const activity = docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Activity : undefined;
+                        
+                        return {
+                            ...p,
+                            activityDetails: activity,
+                        };
+                    })
+                );
                 
-                setActivityDetails(details);
+                setEnrichedParticipations(enrichedData);
                 setIsActivityLoading(false);
             };
             fetchActivityDetails();
+        } else if (participations) {
+            setEnrichedParticipations([]);
         }
     }, [participations, firestore]);
 
     const isLoading = isUserLoading || areParticipationsLoading || isActivityLoading;
 
-    const userActivities = participations ? participations.map(p => activityDetails[p.activityId]).filter(Boolean) : [];
-
     return (
         <Card>
             <CardHeader>
                 <CardTitle>Activity History</CardTitle>
-                <CardDescription>A record of all the environmental activities you've participated in.</CardDescription>
+                <CardDescription>A record of all the environmental activities you've participated in, along with your registration details.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent>
                 {isLoading ? (
-                    Array.from({ length: 3 }).map((_, i) => (
-                        <div key={i} className="flex items-center justify-between p-4 border rounded-lg">
-                           <div className="space-y-2">
-                                <Skeleton className="h-5 w-48" />
-                                <Skeleton className="h-4 w-64" />
+                    <div className="space-y-4">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                           <div key={i} className="flex items-center space-x-4">
+                             <div className="space-y-2 w-full">
+                               <Skeleton className="h-4 w-full" />
+                               <Skeleton className="h-4 w-[90%]" />
+                             </div>
                            </div>
-                           <Skeleton className="h-6 w-20" />
-                        </div>
-                    ))
-                ) : userActivities.length > 0 ? (
-                    userActivities.map(activity => (
-                        <div key={activity.id} className="flex items-center justify-between p-4 border rounded-lg">
-                            <div>
-                                <h3 className="font-semibold">{activity.name}</h3>
-                                <div className="flex items-center text-sm text-muted-foreground mt-1">
-                                    <Calendar className="mr-2 h-4 w-4" />
-                                    <span>{new Date(activity.date).toLocaleDateString()}</span>
-                                    <span className="mx-2">|</span>
-                                    <MapPin className="mr-2 h-4 w-4" />
-                                    <span>{activity.location}</span>
-                                </div>
-                            </div>
-                            <Badge variant={activity.type === 'past' ? 'secondary' : 'default'}>
-                                {activity.type === 'past' ? 'Completed' : 'Joined'}
-                            </Badge>
-                        </div>
-                    ))
+                        ))}
+                    </div>
+                ) : enrichedParticipations.length > 0 ? (
+                    <div className="border rounded-lg">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Activity</TableHead>
+                                    <TableHead>Location</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Date Joined</TableHead>
+                                    <TableHead>Your Contact</TableHead>
+                                    <TableHead>Your Age</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {enrichedParticipations.map(p => (
+                                    <TableRow key={p.id}>
+                                        <TableCell className="font-medium">{p.activityDetails?.name ?? 'Unknown Activity'}</TableCell>
+                                        <TableCell>{p.activityDetails?.location ?? '-'}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={p.activityDetails?.type === 'past' ? 'secondary' : 'default'}>
+                                                {p.activityDetails?.type === 'past' ? 'Completed' : 'Joined'}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                            {p.participationDate ? format(new Date(p.participationDate.seconds * 1000), "PPP") : '-'}
+                                        </TableCell>
+                                        <TableCell>{p.userContact ?? '-'}</TableCell>
+                                        <TableCell>{p.userAge ?? '-'}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
                 ) : (
-                    <p className="text-center text-muted-foreground">You haven't participated in any activities yet. <Link href="/activities" className="text-primary underline">Join one today!</Link></p>
+                    <div className="text-center text-muted-foreground py-8">
+                        <p>You haven't participated in any activities yet.</p>
+                        <Button variant="link" asChild className="mt-2">
+                           <Link href="/activities">Join one today!</Link>
+                        </Button>
+                    </div>
                 )}
             </CardContent>
         </Card>

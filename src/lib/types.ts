@@ -6,4 +6,6 @@ export type ActivityParticipation = {
     seconds: number;
     nanoseconds: number;
   };
+  userContact?: string;
+  userAge?: number;
 };
