@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 type Volunteer = {
     id: string;
@@ -57,27 +59,33 @@ export default function AdminVolunteersPage() {
         setEditFormData({});
     };
 
-    const handleUpdate = async () => {
+    const handleUpdate = () => {
         if (!editingVolunteerId || !firestore) return;
 
         const { id, joinedDate, ...updateData } = editFormData;
+        const volunteerRef = doc(firestore, "volunteers", editingVolunteerId);
 
-        try {
-            const volunteerRef = doc(firestore, "volunteers", editingVolunteerId);
-            await updateDoc(volunteerRef, updateData);
-            toast({
-                title: "Volunteer Updated",
-                description: "The volunteer's information has been successfully updated.",
+        updateDoc(volunteerRef, updateData)
+            .then(() => {
+                toast({
+                    title: "Volunteer Updated",
+                    description: "The volunteer's information has been successfully updated.",
+                });
+                handleCancelEdit(); // Exit editing mode
+            })
+            .catch((serverError) => {
+                toast({
+                    variant: "destructive",
+                    title: "Update Failed",
+                    description: "Failed to update the volunteer. Please try again.",
+                });
+                const permissionError = new FirestorePermissionError({
+                    path: volunteerRef.path,
+                    operation: 'update',
+                    requestResourceData: updateData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
             });
-            handleCancelEdit(); // Exit editing mode
-        } catch (error) {
-            console.error("Error updating volunteer: ", error);
-            toast({
-                variant: "destructive",
-                title: "Update Failed",
-                description: "Failed to update the volunteer. Please try again.",
-            });
-        }
     };
     
     const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
