@@ -13,8 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-
-const EWASTE_CO2_FACTOR = 10; // kg CO2 saved per kg of e-waste recycled
+import { carbonFactors } from '@/lib/data';
 
 export default function EwasteManagementForm() {
   const [eWaste, setEWaste] = useState(5);
@@ -24,8 +23,10 @@ export default function EwasteManagementForm() {
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
-    return eWaste * EWASTE_CO2_FACTOR;
-  }, [eWaste]);
+    // Only calculate savings if safely disposed
+    if (!safelyDisposed) return 0;
+    return eWaste * carbonFactors.eWasteRecycled;
+  }, [eWaste, safelyDisposed]);
 
   const handleSave = () => {
     toast({
@@ -121,7 +122,10 @@ export default function EwasteManagementForm() {
           <p className="text-muted-foreground">Total CO₂ Saved</p>
           <p className="text-6xl font-bold text-primary">{co2Savings.toFixed(2)} kg</p>
           <p className="text-muted-foreground max-w-xs">
-            Recycling e-waste prevents hazardous materials from polluting the environment and recovers valuable resources.
+            {safelyDisposed ? 
+              `Recycling e-waste prevents hazardous materials from polluting the environment and recovers valuable resources.` :
+              `CO₂ savings are only calculated for e-waste that is recycled or safely disposed.`
+            }
           </p>
         </CardContent>
         <CardFooter>

@@ -22,8 +22,7 @@ export default function BeachCleaningForm() {
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
-    // Different factors could be applied here based on wasteType
-    const factor = wasteType === 'plastic' ? 1.5 : 1.2;
+    const factor = carbonFactors.beachClean[wasteType as keyof typeof carbonFactors.beachClean] || 0;
     return waste * factor;
   }, [waste, wasteType]);
 
@@ -126,7 +125,7 @@ export default function BeachCleaningForm() {
           <p className="text-muted-foreground">Total CO₂ Saved</p>
           <p className="text-6xl font-bold text-primary">{co2Savings.toFixed(2)} kg</p>
           <p className="text-muted-foreground max-w-xs">
-            By removing and ensuring proper disposal of {waste} kg of waste, you've prevented harmful emissions.
+            By removing and ensuring proper disposal of {waste} kg of {wasteType} waste, you've prevented harmful emissions.
           </p>
         </CardContent>
         <CardFooter>

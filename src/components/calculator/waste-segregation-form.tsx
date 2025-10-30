@@ -11,9 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-
-// Using a simplified factor for all recyclables for this calculator
-const RECYCLING_CO2_FACTOR = 1.6; // kg CO2 saved per kg recycled
+import { carbonFactors } from '@/lib/data';
 
 export default function WasteSegregationForm() {
   const [totalWaste, setTotalWaste] = useState(50);
@@ -22,7 +20,7 @@ export default function WasteSegregationForm() {
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
-    return (totalWaste * (recyclablePercent / 100) * RECYCLING_CO2_FACTOR);
+    return (totalWaste * (recyclablePercent / 100) * carbonFactors.wasteRecycled);
   }, [totalWaste, recyclablePercent]);
 
   const handleSave = () => {
