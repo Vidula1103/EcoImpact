@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,6 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useFirestore } from "@/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 const interests = [
   { id: "tree-plantation", label: "Tree Plantation" },
@@ -38,6 +41,7 @@ const formSchema = z.object({
 
 export default function VolunteerForm() {
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,14 +54,25 @@ export default function VolunteerForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, this data would be sent to a backend (e.g., Firestore)
-    console.log(values);
-    toast({
-      title: "Registration Successful!",
-      description: "Welcome to the EcoImpact family! We've sent a confirmation to your email.",
-    });
-    form.reset();
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+        await addDoc(collection(firestore, "volunteers"), {
+            ...values,
+            joinedDate: serverTimestamp(),
+        });
+        toast({
+            title: "Registration Successful!",
+            description: "Welcome to the EcoImpact family! We've received your registration.",
+        });
+        form.reset();
+    } catch (error) {
+        console.error("Error submitting volunteer form: ", error);
+        toast({
+            variant: "destructive",
+            title: "Registration Failed",
+            description: "There was an error submitting your form. Please try again.",
+        });
+    }
   }
 
   return (
@@ -171,7 +186,9 @@ export default function VolunteerForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" size="lg">Submit Registration</Button>
+            <Button type="submit" className="w-full" size="lg" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? "Submitting..." : "Submit Registration"}
+            </Button>
           </form>
         </Form>
       </CardContent>
