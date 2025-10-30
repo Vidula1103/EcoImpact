@@ -3,12 +3,12 @@
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Calendar, MapPin, User, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, User, ArrowRight, Loader2 } from 'lucide-react';
 import type { Activity } from '@/lib/data';
 import { getImageById } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from "@/hooks/use-toast"
-import { useAuth, useFirestore } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
@@ -18,6 +18,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useRouter } from 'next/navigation';
+
 
 type ActivityCardProps = {
   activity: Activity;
@@ -30,8 +32,9 @@ const registrationSchema = z.object({
 
 export default function ActivityCard({ activity }: ActivityCardProps) {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
   const [isJoining, setIsJoining] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const activityImage = getImageById(activity.imageId);
@@ -43,8 +46,22 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
       age: 18,
     },
   });
+
+  const handleTriggerClick = () => {
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Not Logged In',
+        description: 'You must be logged in to join an activity.',
+      });
+      router.push('/login');
+    } else {
+      setIsDialogOpen(true);
+    }
+  };
   
   const handleRegister = async (values: z.infer<typeof registrationSchema>) => {
+    // Redundant check, but good for safety
     if (!user) {
       toast({
         variant: 'destructive',
@@ -122,9 +139,20 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
       <CardFooter>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-             <Button className="w-full" disabled={activity.type === 'past' || isJoining}>
-                {isJoining ? 'Joining...' : (activity.type === 'upcoming' ? 'Join Activity' : 'View Details')}
-                <ArrowRight className="ml-2 h-4 w-4" />
+             <Button 
+                className="w-full" 
+                onClick={handleTriggerClick}
+                disabled={activity.type === 'past' || isJoining || isUserLoading}
+              >
+                {isUserLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Checking status...
+                  </>
+                ) : isJoining ? (
+                  'Joining...'
+                ) : (activity.type === 'upcoming' ? 'Join Activity' : 'View Details')}
+                {!isUserLoading && <ArrowRight className="ml-2 h-4 w-4" />}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
