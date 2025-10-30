@@ -25,7 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Trash2, User, Phone } from "lucide-react";
+import { Trash2, User, Phone, FileText } from "lucide-react";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 
@@ -93,7 +93,7 @@ export default function HistoryPage() {
                     })
                 );
                 
-                setEnrichedParticipations(enrichedData);
+                setEnrichedParticipations(enrichedData.sort((a,b) => (b.participationDate?.seconds ?? 0) - (a.participationDate?.seconds ?? 0)));
                 setIsActivityLoading(false);
             };
             fetchActivityDetails();
@@ -130,7 +130,6 @@ export default function HistoryPage() {
                                     <TableHead>Activity</TableHead>
                                     <TableHead>Leader Details</TableHead>
                                     <TableHead>Activity Date</TableHead>
-                                    <TableHead>Time</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Date Joined</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
@@ -154,18 +153,17 @@ export default function HistoryPage() {
                                                 </div>
                                             ) : '-'}
                                         </TableCell>
-                                        <TableCell>{p.activityDetails ? format(new Date(p.activityDetails.date), "PPP") : '-'}</TableCell>
-                                        <TableCell>{p.activityDetails?.time ?? '-'}</TableCell>
+                                        <TableCell>{p.activityDetails ? `${format(new Date(p.activityDetails.date), "PPP")} at ${p.activityDetails.time}` : '-'}</TableCell>
                                         <TableCell>
-                                            <Badge variant={p.activityDetails?.type === 'past' ? 'secondary' : 'default'}>
-                                                {p.activityDetails?.type === 'past' ? 'Completed' : 'Upcoming'}
+                                            <Badge variant={p.status === 'completed' ? 'default' : 'secondary'} className={p.status === 'completed' ? "bg-green-600/20 text-green-700" : ""}>
+                                                {p.status}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
                                             {p.participationDate ? format(new Date(p.participationDate.seconds * 1000), "PPP") : '-'}
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            {p.activityDetails?.type === 'upcoming' && (
+                                            {p.status === 'registered' && (
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
                                                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
@@ -191,6 +189,14 @@ export default function HistoryPage() {
                                                         </AlertDialogFooter>
                                                     </AlertDialogContent>
                                                 </AlertDialog>
+                                            )}
+                                             {p.status === 'completed' && (
+                                                <Button variant="outline" size="sm" asChild>
+                                                    <Link href={`/profile/certificates/${p.activityId}`}>
+                                                        <FileText className="mr-2 h-4 w-4" />
+                                                        Certificate
+                                                    </Link>
+                                                </Button>
                                             )}
                                         </TableCell>
                                     </TableRow>

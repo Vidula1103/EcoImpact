@@ -4,7 +4,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { activities } from "@/lib/data";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
+import { MoreHorizontal, PlusCircle, QrCode } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminActivitiesPage() {
   return (
@@ -60,6 +61,12 @@ export default function AdminActivitiesPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                           <Link href={`/admin/activities/${activity.id}/qr`}>
+                            <QrCode className="mr-2 h-4 w-4" />
+                            View QR Code
+                           </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem>View Participants</DropdownMenuItem>
                         <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
                       </DropdownMenuContent>
