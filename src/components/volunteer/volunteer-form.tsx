@@ -19,6 +19,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { FirestorePermissionError } from "@/firebase/errors";
+import { errorEmitter } from "@/firebase/error-emitter";
 
 const interests = [
   { id: "tree-plantation", label: "Tree Plantation" },
@@ -59,21 +61,31 @@ export default function VolunteerForm({ onRegistrationSuccess }: VolunteerFormPr
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    try {
-        await addDoc(collection(firestore, "volunteers"), {
-            ...values,
-            joinedDate: serverTimestamp(),
+    const volunteerData = {
+        ...values,
+        joinedDate: serverTimestamp(),
+    };
+    const volunteersColRef = collection(firestore, "volunteers");
+
+    addDoc(volunteersColRef, volunteerData)
+        .then(() => {
+            form.reset();
+            onRegistrationSuccess();
+        })
+        .catch((serverError) => {
+            console.error("Error submitting volunteer form: ", serverError);
+            toast({
+                variant: "destructive",
+                title: "Registration Failed",
+                description: "There was an error submitting your form. Please try again.",
+            });
+            const permissionError = new FirestorePermissionError({
+                path: volunteersColRef.path,
+                operation: 'create',
+                requestResourceData: volunteerData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
         });
-        form.reset();
-        onRegistrationSuccess();
-    } catch (error) {
-        console.error("Error submitting volunteer form: ", error);
-        toast({
-            variant: "destructive",
-            title: "Registration Failed",
-            description: "There was an error submitting your form. Please try again.",
-        });
-    }
   }
 
   return (
