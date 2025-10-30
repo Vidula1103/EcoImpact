@@ -3,9 +3,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Leaf, Award, Star } from "lucide-react";
-import { useUser, useFirestore } from "@/firebase";
+import { useUser, useFirestore, useMemoFirebase } from "@/firebase";
 import { useDoc } from "@/firebase/firestore/use-doc";
-import { doc } from "firebase/firestore";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { doc, collection, query, where } from "firebase/firestore";
 import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -13,14 +14,28 @@ export default function ProfilePage() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
 
-    const userDocRef = useMemo(() => {
+    const userDocRef = useMemoFirebase(() => {
         if (!user) return null;
         return doc(firestore, `users/${user.uid}`);
     }, [user, firestore]);
 
-    const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+    const userActivityQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'activityParticipations'), where('userId', '==', user.uid));
+    }, [user, firestore]);
 
-    if (isUserLoading || isUserDataLoading) {
+    const userCertificatesQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, `users/${user.uid}/certificates`);
+    }, [user, firestore]);
+
+    const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+    const { data: activitiesData, isLoading: areActivitiesLoading } = useCollection(userActivityQuery);
+    const { data: certificatesData, isLoading: areCertificatesLoading } = useCollection(userCertificatesQuery);
+
+    const isLoading = isUserLoading || isUserDataLoading || areActivitiesLoading || areCertificatesLoading;
+
+    if (isLoading) {
         return (
             <div className="space-y-6">
                 <Card>
@@ -99,7 +114,7 @@ export default function ProfilePage() {
                         <Star className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">8</div>
+                        <div className="text-2xl font-bold">{activitiesData?.length ?? 0}</div>
                         <p className="text-xs text-muted-foreground">Total activities participated</p>
                     </CardContent>
                 </Card>
@@ -109,7 +124,7 @@ export default function ProfilePage() {
                         <Award className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">5</div>
+                        <div className="text-2xl font-bold">{certificatesData?.length ?? 0}</div>
                         <p className="text-xs text-muted-foreground">For completing activities</p>
                     </CardContent>
                 </Card>
