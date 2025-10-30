@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { carbonFactors } from '@/lib/data';
 import { Leaf, Recycle, Zap, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -98,7 +98,7 @@ export default function CalculatorForm() {
                 max={200}
                 step={5}
                 value={[electricity]}
-                onValueChange={(value) => setElectricity(value[0])}
+                onValueChange={(value) => setElectricity(Number(e.target.value))}
               />
               <Input
                 type="number"
