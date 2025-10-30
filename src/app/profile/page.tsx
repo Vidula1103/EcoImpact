@@ -46,7 +46,7 @@ export default function ProfilePage() {
                             <Skeleton className="h-4 w-64" />
                             <Skeleton className="h-4 w-40" />
                         </div>
-                        <Skeleton className="h-10 w-24" />
+                        
                     </CardHeader>
                 </Card>
                  <div className="grid gap-6 md:grid-cols-3">
@@ -103,7 +103,6 @@ export default function ProfilePage() {
                         <h1 className="text-3xl font-bold font-headline">{user.displayName}</h1>
                         <p className="text-muted-foreground">{user.email}</p>
                     </div>
-                    <Button variant="outline">Edit Profile</Button>
                 </CardHeader>
             </Card>
 
@@ -142,5 +141,3 @@ export default function ProfilePage() {
         </div>
     );
 }
-
-    
