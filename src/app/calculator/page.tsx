@@ -1,6 +1,11 @@
+
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Leaf, Trash2, Recycle, HardDrive } from 'lucide-react';
+import { Leaf, Trash2, Recycle, HardDrive, ArrowLeft } from 'lucide-react';
 
 const activityCalculators = [
   {
@@ -30,8 +35,16 @@ const activityCalculators = [
 ];
 
 export default function CalculatorPage() {
+  const router = useRouter();
+
   return (
     <div className="container mx-auto max-w-5xl px-4 py-12">
+      <div className="mb-8">
+        <Button variant="ghost" onClick={() => router.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+      </div>
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl font-headline">
           Carbon Footprint Calculator

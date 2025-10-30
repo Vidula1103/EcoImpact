@@ -1,13 +1,26 @@
+
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 import ActivityCard from '@/components/activities/activity-card';
 import { activities } from '@/lib/data';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ActivitiesPage() {
+  const router = useRouter();
   const upcomingActivities = activities.filter(a => a.type === 'upcoming');
   const pastActivities = activities.filter(a => a.type === 'past');
 
   return (
     <div className="container mx-auto px-4 py-12">
+       <div className="mb-8">
+        <Button variant="ghost" onClick={() => router.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+      </div>
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl font-headline">
           Explore Our Activities

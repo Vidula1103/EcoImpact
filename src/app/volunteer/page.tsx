@@ -1,6 +1,8 @@
+
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import VolunteerForm from '@/components/volunteer/volunteer-form';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,9 +22,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ArrowLeft } from 'lucide-react';
 
 export default function VolunteerPage() {
+  const router = useRouter();
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
 
@@ -33,6 +36,12 @@ export default function VolunteerPage() {
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12">
+      <div className="mb-8">
+        <Button variant="ghost" onClick={() => router.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+      </div>
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl font-headline">
           Join Our Volunteer Community
