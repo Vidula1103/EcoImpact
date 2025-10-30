@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Trash2, XCircle } from "lucide-react";
+import { MoreHorizontal, Edit, Trash2, XCircle, Save } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc } from "firebase/firestore";
@@ -48,6 +48,7 @@ export default function AdminVolunteersPage() {
 
     const [editingVolunteerId, setEditingVolunteerId] = useState<string | null>(null);
     const [editFormData, setEditFormData] = useState<Partial<Volunteer>>({});
+    const [isSaving, setIsSaving] = useState(false);
 
     const handleEditClick = (volunteer: Volunteer) => {
         setEditingVolunteerId(volunteer.id);
@@ -62,6 +63,7 @@ export default function AdminVolunteersPage() {
     const handleUpdate = () => {
         if (!editingVolunteerId || !firestore) return;
 
+        setIsSaving(true);
         const { id, joinedDate, ...updateData } = editFormData;
         const volunteerRef = doc(firestore, "volunteers", editingVolunteerId);
 
@@ -74,17 +76,15 @@ export default function AdminVolunteersPage() {
                 handleCancelEdit(); // Exit editing mode
             })
             .catch((serverError) => {
-                toast({
-                    variant: "destructive",
-                    title: "Update Failed",
-                    description: "Failed to update the volunteer. Please try again.",
-                });
                 const permissionError = new FirestorePermissionError({
                     path: volunteerRef.path,
                     operation: 'update',
                     requestResourceData: updateData,
                 });
                 errorEmitter.emit('permission-error', permissionError);
+            })
+            .finally(() => {
+                setIsSaving(false);
             });
     };
     
@@ -105,11 +105,6 @@ export default function AdminVolunteersPage() {
                 });
             })
             .catch((serverError) => {
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: "Failed to remove the volunteer. Please try again.",
-                });
                 const permissionError = new FirestorePermissionError({
                     path: docRef.path,
                     operation: 'delete',
@@ -172,6 +167,10 @@ export default function AdminVolunteersPage() {
                             <TableCell><Input name="city" value={editFormData.city} onChange={handleFormChange} className="h-8"/></TableCell>
                             <TableCell>{volunteer.joinedDate ? new Date(volunteer.joinedDate.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                             <TableCell className="text-right space-x-2">
+                                <Button size="sm" onClick={handleUpdate} disabled={isSaving}>
+                                    <Save className="mr-2 h-4 w-4" />
+                                    {isSaving ? 'Saving...' : 'Update'}
+                                </Button>
                                 <Button variant="ghost" size="icon" onClick={handleCancelEdit}>
                                     <XCircle className="h-4 w-4" />
                                 </Button>
