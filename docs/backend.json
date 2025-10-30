@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the EcoImpact platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "profilePicture": {
+          "type": "string",
+          "description": "URL to the user's profile picture.",
+          "format": "uri"
+        },
+        "carbonFootprintSaved": {
+          "type": "number",
+          "description": "Total carbon footprint saved by the user (in kg)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    },
+    "Activity": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Activity",
+      "type": "object",
+      "description": "Represents an environmental activity organized by the NGO.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Activity entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the activity (e.g., Tree Plantation)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the activity."
+        },
+        "dateTime": {
+          "type": "string",
+          "description": "Date and time of the activity.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location where the activity will take place."
+        },
+        "eventLeaderId": {
+          "type": "string",
+          "description": "Reference to User representing the event leader. (Relationship: User 1:N Activity)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "dateTime",
+        "location",
+        "eventLeaderId"
+      ]
+    },
+    "Volunteer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Volunteer",
+      "type": "object",
+      "description": "Represents a volunteer who has registered with the NGO.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Volunteer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Volunteer's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Volunteer's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Volunteer's phone number."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where the volunteer resides."
+        },
+        "areaOfInterest": {
+          "type": "string",
+          "description": "Volunteer's area of interest (e.g., Tree Plantation)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "phone",
+        "city",
+        "areaOfInterest"
+      ]
+    },
+    "Footprint": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Footprint",
+      "type": "object",
+      "description": "Represents a user's carbon footprint calculation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Footprint entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User who calculated the footprint. (Relationship: User 1:N Footprint)"
+        },
+        "wasteCollectedKg": {
+          "type": "number",
+          "description": "Amount of waste collected (in kg)."
+        },
+        "treesPlanted": {
+          "type": "number",
+          "description": "Number of trees planted."
+        },
+        "electricitySavedKwh": {
+          "type": "number",
+          "description": "Amount of electricity saved (in kWh)."
+        },
+        "calculatedCo2Reduction": {
+          "type": "number",
+          "description": "The total CO2 reduction from the above activities."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "wasteCollectedKg",
+        "treesPlanted",
+        "electricitySavedKwh",
+        "calculatedCo2Reduction"
+      ]
+    },
+    "Certificate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Certificate",
+      "type": "object",
+      "description": "Represents a certificate issued to a volunteer for completing an activity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Certificate entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User who earned the certificate. (Relationship: User 1:N Certificate)"
+        },
+        "activityId": {
+          "type": "string",
+          "description": "Reference to Activity for which the certificate was earned. (Relationship: Activity 1:N Certificate)"
+        },
+        "dateIssued": {
+          "type": "string",
+          "description": "Date when the certificate was issued.",
+          "format": "date-time"
+        },
+        "carbonFootprintSaved": {
+          "type": "number",
+          "description": "Carbon footprint saved by the volunteer during the activity (in kg)."
+        },
+        "certificateUrl": {
+          "type": "string",
+          "description": "URL to the certificate PDF stored in Firebase Storage.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "activityId",
+        "dateIssued",
+        "carbonFootprintSaved",
+        "certificateUrl"
+      ]
+    },
+    "ActivityParticipation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ActivityParticipation",
+      "type": "object",
+      "description": "Represents the participation of a user in an activity.  This is a linking table for the many-to-many relationship between Users and Activities.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ActivityParticipation entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User participating in the activity. (Relationship: User N:N Activity)"
+        },
+        "activityId": {
+          "type": "string",
+          "description": "Reference to Activity the user is participating in. (Relationship: Activity N:N User)"
+        },
+        "participationDate": {
+          "type": "string",
+          "description": "Date when the user participated in the activity.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "activityId",
+        "participationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Includes denormalized data for authorization independence, if necessary.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/activities/{activityId}",
+        "definition": {
+          "entityName": "Activity",
+          "schema": {
+            "$ref": "#/backend/entities/Activity"
+          },
+          "description": "Stores activity information. Includes the 'eventLeaderId' to avoid 'get()' calls in security rules.",
+          "params": [
+            {
+              "name": "activityId",
+              "description": "The unique identifier for the activity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/volunteers/{volunteerId}",
+        "definition": {
+          "entityName": "Volunteer",
+          "schema": {
+            "$ref": "#/backend/entities/Volunteer"
+          },
+          "description": "Stores volunteer information.",
+          "params": [
+            {
+              "name": "volunteerId",
+              "description": "The unique identifier for the volunteer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/footprints/{footprintId}",
+        "definition": {
+          "entityName": "Footprint",
+          "schema": {
+            "$ref": "#/backend/entities/Footprint"
+          },
+          "description": "Stores carbon footprint calculations for a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "footprintId",
+              "description": "The unique identifier for the footprint record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/certificates/{certificateId}",
+        "definition": {
+          "entityName": "Certificate",
+          "schema": {
+            "$ref": "#/backend/entities/Certificate"
+          },
+          "description": "Stores certificates earned by a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "certificateId",
+              "description": "The unique identifier for the certificate."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/activityParticipations/{activityParticipationId}",
+        "definition": {
+          "entityName": "ActivityParticipation",
+          "schema": {
+            "$ref": "#/backend/entities/ActivityParticipation"
+          },
+          "description": "Linking table for users and activities.",
+          "params": [
+            {
+              "name": "activityParticipationId",
+              "description": "The unique identifier for the activity participation record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Documents in this collection grant admin access.  Authorization based on document existence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (queries are not filters), and provide clarity for security rules. It follows the principle of denormalization, segregates data based on access needs, and uses consistent access modeling.\n\n**Authorization Independence:**\n*   User specific data is located under `/users/{userId}` path.\n*   Activity documents will include the `eventLeaderId`, avoiding the need to fetch the event leader's information from a separate document during rule evaluation.\n*   The `ActivityParticipation` is a linking table between `User` and `Activity`. Access control is handled at this level based on the user's authentication status. Additional information can be denormalized inside the `ActivityParticipation` if needed (e.g. the role of a user in the activity, a timestamp).\n*   Global roles are managed through existence checks on the `/roles_admin/{uid}` collection.\n\n**QAPs Support:**\n*   Private user data is stored under `/users/{userId}`, enabling efficient queries based on user ID without exposing private data.\n*   The segregation of data into user-owned and public collections allows for secure and efficient `list` operations. Rules can be applied to entire collections without filtering based on document content.\n\n**Denormalization:** The `Activity` includes the `eventLeaderId` to eliminate `get()` calls in security rules when checking permissions related to the event leader. Also, `ActivityParticipation` allows to include details about the participation itself (e.g. role, a timestamp). This data can be denormalized to avoid `get()` calls when checking permissions related to the activity participation."
+  }
+}
