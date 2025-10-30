@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "activity-beach-cleaning",
+      "description": "Volunteers cleaning a sandy beach with bags.",
+      "imageUrl": "https://images.unsplash.com/photo-1610093641855-31ffd617a94a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxiZWFjaCUyMGNsZWFuaW5nfGVufDB8fHx8MTc2MTgxMTQ4OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach cleaning"
+    },
+    {
+      "id": "activity-tree-plantation",
+      "description": "Hands carefully planting a small green seedling into rich soil.",
+      "imageUrl": "https://images.unsplash.com/photo-1641320201668-1b2bedb4a066?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx0cmVlJTIwcGxhbnRpbmd8ZW58MHx8fHwxNzYxNzIyODUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tree planting"
+    },
+    {
+      "id": "activity-waste-segregation",
+      "description": "People sorting various types of waste into different colored bins.",
+      "imageUrl": "https://images.unsplash.com/photo-1561249974-656f51f12487?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3YXN0ZSUyMHNvcnRpbmd8ZW58MHx8fHwxNzYxODExNDg5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "waste sorting"
+    },
+    {
+      "id": "activity-ewaste-management",
+      "description": "A collection of old electronic devices like phones, keyboards, and monitors.",
+      "imageUrl": "https://images.unsplash.com/photo-1606718220923-fcb2abd9a778?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxlbGVjdHJvbmljJTIwd2FzdGV8ZW58MHx8fHwxNzYxODExNDg5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "electronic waste"
+    },
+    {
+      "id": "activity-awareness-camp",
+      "description": "A group of people gathered in a park for an environmental awareness session.",
+      "imageUrl": "https://images.unsplash.com/photo-1563902246702-82b913d782dd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb21tdW5pdHklMjBjYW1wfGVufDB8fHx8MTc2MTgxMTQ4OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "community camp"
+    },
+    {
+      "id": "volunteer-1",
+      "description": "Profile picture of a volunteer named Alex.",
+      "imageUrl": "https://images.unsplash.com/photo-1636377985931-898218afd306?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjE3NTYzNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "volunteer-2",
+      "description": "Profile picture of a volunteer named Maria.",
+      "imageUrl": "https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2MTgwMzQ2MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "hero-image",
+      "description": "A lush green landscape with a winding river.",
+      "imageUrl": "https://images.unsplash.com/photo-1598871955824-3db4b5f9494d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxncmVlbiUyMGxhbmRzY2FwZXxlbnwwfHx8fDE3NjE4MTE0ODl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green landscape"
+    }
+  ]
 }

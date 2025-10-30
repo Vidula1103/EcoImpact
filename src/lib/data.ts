@@ -1,0 +1,157 @@
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
+export type Activity = {
+  id: string;
+  name: string;
+  description: string;
+  date: string;
+  time: string;
+  location: string;
+  type: 'upcoming' | 'past';
+  imageId: string;
+  leader: {
+    name: string;
+    contact: string;
+    imageId: string;
+  };
+};
+
+export type Volunteer = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  interests: string[];
+  joinedDate: string;
+};
+
+export const activities: Activity[] = [
+  {
+    id: '1',
+    name: 'Tree Plantation Drive',
+    description: 'Join us to plant over 500 saplings and contribute to a greener city. All equipment will be provided.',
+    date: '2024-08-15',
+    time: '09:00 AM - 12:00 PM',
+    location: 'Greenfield Park',
+    type: 'upcoming',
+    imageId: 'activity-tree-plantation',
+    leader: {
+      name: 'Alex Johnson',
+      contact: 'alex.j@example.com',
+      imageId: 'volunteer-1',
+    },
+  },
+  {
+    id: '2',
+    name: 'Beach Cleaning Campaign',
+    description: 'Help us clean up Sunrise Beach and protect marine life. Gloves, bags, and refreshments will be available.',
+    date: '2024-08-22',
+    time: '08:00 AM - 11:00 AM',
+    location: 'Sunrise Beach',
+    type: 'upcoming',
+    imageId: 'activity-beach-cleaning',
+    leader: {
+      name: 'Maria Garcia',
+      contact: 'maria.g@example.com',
+      imageId: 'volunteer-2',
+    },
+  },
+  {
+    id: '3',
+    name: 'Waste Segregation Workshop',
+    description: 'An interactive workshop on how to segregate waste effectively at home and contribute to recycling efforts.',
+    date: '2024-09-05',
+    time: '03:00 PM - 05:00 PM',
+    location: 'Community Hall, Downtown',
+    type: 'upcoming',
+    imageId: 'activity-waste-segregation',
+    leader: {
+      name: 'Alex Johnson',
+      contact: 'alex.j@example.com',
+      imageId: 'volunteer-1',
+    },
+  },
+  {
+    id: '4',
+    name: 'E-Waste Collection Day',
+    description: 'Dispose of your old electronics responsibly. We are setting up collection points across the city.',
+    date: '2024-07-20',
+    time: '10:00 AM - 04:00 PM',
+    location: 'Various Locations',
+    type: 'past',
+    imageId: 'activity-ewaste-management',
+    leader: {
+      name: 'Maria Garcia',
+      contact: 'maria.g@example.com',
+      imageId: 'volunteer-2',
+    },
+  },
+  {
+    id: '5',
+    name: 'Environmental Awareness Camp',
+    description: 'A fun and educational camp for all ages focusing on climate change and sustainable living.',
+    date: '2024-07-10',
+    time: '11:00 AM - 03:00 PM',
+    location: 'City Central Park',
+    type: 'past',
+    imageId: 'activity-awareness-camp',
+    leader: {
+      name: 'Alex Johnson',
+      contact: 'alex.j@example.com',
+      imageId: 'volunteer-1',
+    },
+  },
+];
+
+export const volunteers: Volunteer[] = [
+  {
+    id: 'v1',
+    name: 'Jane Doe',
+    email: 'jane.doe@example.com',
+    phone: '123-456-7890',
+    city: 'Greenfield',
+    interests: ['Tree Plantation', 'Awareness Camps'],
+    joinedDate: '2023-01-15',
+  },
+  {
+    id: 'v2',
+    name: 'John Smith',
+    email: 'john.smith@example.com',
+    phone: '098-765-4321',
+    city: 'Metropolis',
+    interests: ['Beach Cleaning', 'Waste Management'],
+    joinedDate: '2023-02-20',
+  },
+  {
+    id: 'v3',
+    name: 'Emily White',
+    email: 'emily.white@example.com',
+    phone: '555-555-5555',
+    city: 'Greenfield',
+    interests: ['E-Waste Management'],
+    joinedDate: '2023-05-10',
+  },
+];
+
+export const impactStats = {
+  wasteCollected: 1250, // in kg
+  treesPlanted: 800,
+  carbonSaved: 3100, // in kg
+};
+
+export const topVolunteers = [
+  { name: 'Jane Doe', hours: 120 },
+  { name: 'John Smith', hours: 115 },
+  { name: 'Maria Garcia', hours: 100 },
+];
+
+export const getImageById = (id: string) => {
+  return PlaceHolderImages.find(img => img.id === id);
+};
+
+export const carbonFactors = {
+  wasteRecycled: 1.5, // kg CO2 saved per kg waste
+  treePlanted: 21, // kg CO2 absorbed per year per tree
+  electricitySaved: 0.85, // kg CO2 saved per kWh
+};
