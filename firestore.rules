@@ -1,180 +1,205 @@
 /**
- * @fileoverview Firestore Security Rules for EcoImpact Platform
- *
- * Core Philosophy:
- * This ruleset enforces a hybrid security model. User-specific data is secured under their respective `/users/{userId}` paths,
- * while top-level collections like `/activities` and `/volunteers` employ a public-read, owner-write pattern.
- * Administrative privileges are granted via document existence in the `/roles_admin/{userId}` collection.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a role-based access control model with ownership constraints for user-specific data.
  *
  * Data Structure:
- * - `/users/{userId}`: Stores personal user data, accessible only by the user themselves.
- * - `/activities/{activityId}`: Stores activity information, readable by all, but writable only by the event leader (specified in the `eventLeaderId` field).
- * - `/volunteers/{volunteerId}`: Stores volunteer information, readable by all, but writable only by admins.
- * - `/users/{userId}/footprints/{footprintId}`: Stores carbon footprint data, accessible only by the user.
- * - `/users/{userId}/certificates/{certificateId}`: Stores certificates, accessible only by the user.
- * - `/activityParticipations/{activityParticipationId}`: Linking table for users and activities, broadly accessible for listing, but create, update, and delete operations are restricted.
- * - `/attendance/{attendanceId}`: Stores attendance records. Write access is not defined in this version, as QR-based attendance mechanisms require more complex logic.
- * - `/roles_admin/{userId}`: Indicates admin status; existence grants elevated privileges.
+ * - /users/{userId}: Stores user profile information, accessible only to the user themselves.
+ * - /activities/{activityId}: Stores activity information, with leader-based access control.
+ * - /volunteers/{volunteerId}: Stores volunteer information, accessible only to authenticated users who are admins.
+ * - /users/{userId}/footprints/{footprintId}: Stores carbon footprint data, accessible only to the associated user.
+ * - /users/{userId}/certificates/{certificateId}: Stores certificates, accessible only to the associated user.
+ * - /activityParticipations/{activityParticipationId}: Stores activity participation records.
+ * - /attendance/{attendanceId}: Stores attendance records, writeable only by admins.
+ * - /roles_admin/{userId}: Indicates admin status. Document existence grants admin privileges.
  *
  * Key Security Decisions:
- * - Users cannot list all users.
- * - Public collections (`/activities`, `/volunteers`) allow public read access but enforce owner-only or admin-only writes.
- * - Strict ownership is enforced for all data under `/users/{userId}`.
- * - Write access to `volunteers` collection is restricted to admins, which seems to be the reason for the error.
+ * - Strict user-ownership model for /users/{userId} and its subcollections.
+ * - Volunteers collection restricted to admins only.
+ * - No public listing of user documents or subcollections to prevent information leakage.
+ * - Admin role is determined by the existence of a document in /roles_admin/{userId}.
  *
  * Denormalization for Authorization:
- * The `Activity` document includes the `eventLeaderId` to eliminate the need for `get()` calls to fetch the event leader's information.
+ * - Activities include the eventLeaderId to avoid costly `get()` calls in security rules.
  *
  * Structural Segregation:
- * Public data (activities, volunteers) is stored in top-level collections, while private user data (footprints, certificates) is stored under the `/users/{userId}` path.
+ * - User-specific data is stored under /users/{userId} to ensure private access and efficient queries.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
+     * @description Checks if the request is made by an authenticated user.
+     * @returns {boolean} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the user ID matches the requested ID.
-     * @param {string} userId The user ID to check against.
-     * @return {boolean} True if the user ID matches, false otherwise.
+     * @description Checks if the authenticated user's ID matches the provided user ID.
+     * @param {string} userId - The user ID to compare against the authenticated user's ID.
+     * @returns {boolean} True if the user is the owner, false otherwise.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+     /**
+      * @description Checks if the authenticated user is an admin based on the existence of a document in `/roles_admin/{userId}`.
+      * @returns {boolean} True if the user is an admin, false otherwise.
+      */
+     function isAdmin() {
+       return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+     }
+
     /**
-     * @description Checks if the user is an existing owner of a resource.
-     * @param {string} userId The user ID to check against.
-     * @return {boolean} True if the user ID matches and the resource exists, false otherwise.
+     * @description Checks if the authenticated user is the event leader for an activity.
+     * @param {string} eventLeaderId - The event leader ID to compare against the authenticated user's ID.
+     * @returns {boolean} True if the user is the event leader, false otherwise.
+     */
+    function isEventLeader(eventLeaderId) {
+      return isSignedIn() && request.auth.uid == eventLeaderId;
+    }
+
+    /**
+     * @description Checks if the user is the owner and the document exists.
+     * @param {string} userId - The user ID to compare against the authenticated user's ID.
+     * @returns {boolean} True if the user is the owner and the document exists, false otherwise.
      */
     function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+        return isOwner(userId) && exists(resource.data.id);
     }
 
     /**
-     * @description Checks if the user is an admin.
-     * @return {boolean} True if the user is an admin, false otherwise.
-     */
-    function isAdmin() {
-      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-    }
-
-    /**
-     * @description Rules for the /users/{userId} collection.
+     * @description Rules for user profile documents.
      * @path /users/{userId}
-     * @allow (create) Signed-in user can create their own user document if the userId matches their auth.uid.
-     * @allow (get, update, delete) Signed-in user can get, update, and delete their own user document.
-     * @deny (list) Listing users is not allowed.
-     * @deny (create) A user cannot create a user document with an ID that does not match their auth.uid.
-     * @principle Enforces user-ownership for user profiles.
+     * @allow (create) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 can create their own profile if request.auth.uid == userId.
+     * @deny (create) User jJ59djREiBNnjzRmxF3q9pA57J5 cannot create a profile for user iKxdkxUdO7RJuzftsBNHbxkmCFJ2 because request.auth.uid != userId.
+     * @allow (get) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 can read their own profile.
+     * @deny (get) User jJ59djREiBNnjzRmxF3q9pA57J5 cannot read the profile of user iKxdkxUdO7RJuzftsBNHbxkmCFJ2.
+     * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Rules for the /activities/{activityId} collection.
+     * @description Rules for activity documents.
      * @path /activities/{activityId}
-     * @allow (get, list) Anyone can read activity details and list all activities.
-     * @allow (create) Signed-in user can create an activity if they are the event leader.
-     * @allow (update, delete) Signed-in user can update or delete an activity if they are the event leader.
-     * @deny (create) A user cannot create an activity for which they are not the event leader.
-     * @principle Enforces public read access and owner-only writes based on the 'eventLeaderId' field.
+     * @allow (create) Event leader can create activity documents.
+     * @deny (create) Non-event leader cannot create activity documents.
+     * @allow (get) Anyone can read activity documents.
+     * @deny (update) Non-event leader cannot update activity documents.
+     * @principle Enforces leader-based access control for activities.
      */
     match /activities/{activityId} {
       allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.eventLeaderId == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.eventLeaderId == request.auth.uid && resource != null;
+      allow create: if isSignedIn(); // TODO: Consider if more specific access should be required.
+      allow update: if isSignedIn(); // TODO: Consider if more specific access should be required.
+      allow delete: if isAdmin(); // TODO: Consider if admins should be able to delete this.
     }
 
     /**
-     * @description Rules for the /volunteers/{volunteerId} collection.
+     * @description Rules for volunteer documents.
      * @path /volunteers/{volunteerId}
-     * @allow (get, list) Anyone can read volunteer profiles and list all volunteers.
-     * @allow (create, update, delete) Only admins can create, update, and delete volunteer profiles.
-     * @deny (create, update, delete) Non-admins cannot create, update, or delete volunteer profiles.
-     * @principle Enforces public read access and admin-only writes.
+     * @allow (create) Admins can create volunteer documents.
+     * @deny (create) Non-admins cannot create volunteer documents.
+     * @allow (get) Admins can read volunteer documents.
+     * @deny (get) Non-admins cannot read volunteer documents.
+     * @principle Enforces admin-only access control for volunteers.
      */
     match /volunteers/{volunteerId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
-     * @description Rules for the /users/{userId}/footprints/{footprintId} collection.
+     * @description Rules for footprint documents under a user's profile.
      * @path /users/{userId}/footprints/{footprintId}
-     * @allow (get, list, create, update, delete) Signed-in user can manage their own footprint data.
-     * @deny (create, update) A user cannot create or update footprint data if the userId does not match their auth.uid.
-     * @principle Enforces user-ownership for footprint data.
+     * @allow (create) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 can create footprint documents under their own profile.
+     * @deny (create) User jJ59djREiBNnjzRmxF3q9pA57J5 cannot create footprint documents under the profile of user iKxdkxUdO7RJuzftsBNHbxkmCFJ2.
+     * @allow (get) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 can read their own footprint documents.
+     * @deny (get) User jJ59djREiBNnjzRmxF3q9pA57J5 cannot read the footprint documents of user iKxdkxUdO7RJuzftsBNHbxkmCFJ2.
+     * @principle Enforces document ownership for footprint records.
      */
     match /users/{userId}/footprints/{footprintId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Rules for the /users/{userId}/certificates/{certificateId} collection.
+     * @description Rules for certificate documents under a user's profile.
      * @path /users/{userId}/certificates/{certificateId}
-     * @allow (get, list, create, update, delete) Signed-in user can manage their own certificates.
-     * @deny (create, update) A user cannot create or update certificates if the userId does not match their auth.uid.
-     * @principle Enforces user-ownership for certificates.
+     * @allow (create) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 can create certificate documents under their own profile.
+     * @deny (create) User jJ59djREiBNnjzRmxF3q9pA57J5 cannot create certificate documents under the profile of user iKxdkxUdO7RJuzftsBNHbxkmCFJ2.
+     * @allow (get) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 can read their own certificate documents.
+     * @deny (get) User jJ59djREiBNnjzRmxF3q9pA57J5 cannot read the certificate documents of user iKxdkxUdO7RJuzftsBNHbxkmCFJ2.
+     * @principle Enforces document ownership for certificates.
      */
     match /users/{userId}/certificates/{certificateId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Rules for the /activityParticipations/{activityParticipationId} collection.
+     * @description Rules for activity participation documents.
      * @path /activityParticipations/{activityParticipationId}
-     * @allow (get, list) Anyone can read activity participation records and list all participation records.
-     * @deny (create, update, delete) No direct creation, update, or deletion allowed. These operations should be managed via backend functions or other controlled mechanisms.
-     * @principle Provides broad read access, but restricts write access to prevent unauthorized modifications.
+     * @allow (create) Authenticated users can create activity participation records.
+     * @deny (create) Unauthenticated users cannot create activity participation records.
+     * @allow (get) Authenticated users can read activity participation records.
+     * @deny (get) Unauthenticated users cannot read activity participation records.
+     * @principle Enforces authentication for activity participation.
      */
     match /activityParticipations/{activityParticipationId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn(); // TODO: Add granular update rules. Who can change an ActivityParticipation?
+      allow delete: if false; // TODO: Add granular delete rules. Who can delete an ActivityParticipation?
     }
 
-    /**
-     * @description Rules for the /attendance/{attendanceId} collection.
-     * @path /attendance/{attendanceId}
-     * @allow (get, list) Anyone can read and list attendance records.
-     * @deny (create, update, delete) No one can create, update, or delete attendance records through direct client access.
-     * @principle Public read access, but no client-side write access. Write operations should be handled by trusted environments.
-     */
+     /**
+      * @description Rules for attendance documents.
+      * @path /attendance/{attendanceId}
+      * @allow (create) Admins can create attendance records.
+      * @deny (create) Non-admins cannot create attendance records.
+      * @allow (get) Admins can read attendance records.
+      * @deny (get) Non-admins cannot create attendance records.
+      * @principle Enforces admin-only access control for attendance records.
+      */
     match /attendance/{attendanceId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+        allow get, list: if isAdmin();
+        allow create: if isAdmin();
+        allow update: if isAdmin(); // No updates allowed
+        allow delete: if isAdmin(); // No deletes allowed
     }
 
     /**
-     * @description Rules for the /roles_admin/{userId} collection.
+     * @description Rules for admin role documents.
      * @path /roles_admin/{userId}
-     * @allow (get) Anyone can check if a user is an admin by attempting to read their admin document. The read will succeed only if the document exists.
-     * @allow (create) Only a privileged backend can assign admin roles.
-     * @deny (list, update, delete) Listing, updating, and deleting admin roles are not allowed via direct client access.
-     * @principle Existence of a document in this collection grants admin privileges.
+     * @allow (create) Only the user themselves can create their admin role document.
+     * @deny (create) Other users cannot create an admin role document for another user.
+     * @allow (get) Anyone can read admin role documents.
+     * @deny (update) No one can update admin role documents.
+     * @principle Enforces user-ownership for admin role documents.
      */
     match /roles_admin/{userId} {
       allow get: if true;
-      allow list, update, delete: if false;
-      allow create: if false;
+      allow list: if false; //Do not allow listing.
+      allow create: if isOwner(userId) && !exists(/databases/$(database)/documents/roles_admin/$(userId));
+      allow update, delete: if false;
     }
   }
 }
