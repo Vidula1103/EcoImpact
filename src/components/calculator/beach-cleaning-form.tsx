@@ -6,16 +6,26 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, Save } from 'lucide-react';
+import { Trash2, Save, Users, Calendar as CalendarIcon } from 'lucide-react';
 import { carbonFactors } from '@/lib/data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 export default function BeachCleaningForm() {
   const [waste, setWaste] = useState(20);
+  const [wasteType, setWasteType] = useState('plastic');
+  const [volunteers, setVolunteers] = useState(5);
+  const [activityDate, setActivityDate] = useState<Date>();
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
-    return waste * carbonFactors.wasteRecycled; // Assuming beach waste is similar to general recycled waste for this calc
-  }, [waste]);
+    // Different factors could be applied here based on wasteType
+    const factor = wasteType === 'plastic' ? 1.5 : 1.2;
+    return waste * factor;
+  }, [waste, wasteType]);
 
   const handleSave = () => {
     toast({
@@ -29,9 +39,9 @@ export default function BeachCleaningForm() {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Beach Cleaning Data</CardTitle>
-          <CardDescription>Enter the amount of waste you collected.</CardDescription>
+          <CardDescription>Enter the details of your cleaning activity.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="waste" className="flex items-center text-base">
               <Trash2 className="mr-2 h-5 w-5 text-primary" />
@@ -45,6 +55,64 @@ export default function BeachCleaningForm() {
               placeholder="e.g., 20"
               className="text-lg"
             />
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="waste-type" className="flex items-center text-base">
+              Type of Waste
+            </Label>
+             <Select onValueChange={setWasteType} defaultValue={wasteType}>
+              <SelectTrigger id="waste-type">
+                <SelectValue placeholder="Select waste type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="plastic">Plastic</SelectItem>
+                <SelectItem value="metal">Metal</SelectItem>
+                <SelectItem value="glass">Glass</SelectItem>
+                <SelectItem value="organic">Organic</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="volunteers" className="flex items-center text-base">
+                <Users className="mr-2 h-5 w-5 text-primary" />
+                Number of Volunteers
+            </Label>
+            <Input
+              id="volunteers"
+              type="number"
+              value={volunteers}
+              onChange={(e) => setVolunteers(Math.max(1, Number(e.target.value)))}
+              placeholder="e.g., 5"
+              className="text-lg"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="activity-date" className="flex items-center text-base">
+                <CalendarIcon className="mr-2 h-5 w-5 text-primary" />
+                Date of Activity
+            </Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !activityDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {activityDate ? format(activityDate, "PPP") : <span>Pick a date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={activityDate}
+                  onSelect={setActivityDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
           </div>
         </CardContent>
       </Card>

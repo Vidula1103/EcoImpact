@@ -6,12 +6,21 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { HardDrive, Save } from 'lucide-react';
+import { HardDrive, Save, Calendar as CalendarIcon } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const EWASTE_CO2_FACTOR = 10; // kg CO2 saved per kg of e-waste recycled
 
 export default function EwasteManagementForm() {
   const [eWaste, setEWaste] = useState(5);
+  const [deviceType, setDeviceType] = useState('mobile');
+  const [safelyDisposed, setSafelyDisposed] = useState(true);
+  const [activityDate, setActivityDate] = useState<Date>();
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
@@ -32,7 +41,7 @@ export default function EwasteManagementForm() {
           <CardTitle>E-Waste Collection Data</CardTitle>
           <CardDescription>Enter the amount of e-waste you recycled.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="ewaste" className="flex items-center text-base">
               <HardDrive className="mr-2 h-5 w-5 text-primary" />
@@ -46,6 +55,59 @@ export default function EwasteManagementForm() {
               placeholder="e.g., 5"
               className="text-lg"
             />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="device-type" className="flex items-center text-base">
+              Device Type
+            </Label>
+            <Select onValueChange={setDeviceType} defaultValue={deviceType}>
+              <SelectTrigger id="device-type">
+                <SelectValue placeholder="Select device type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="mobile">Mobile</SelectItem>
+                <SelectItem value="laptop">Laptop</SelectItem>
+                <SelectItem value="battery">Battery</SelectItem>
+                <SelectItem value="appliance">Appliance</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+            <div className="space-y-0.5">
+                <Label>Recycled or Safely Disposed?</Label>
+            </div>
+            <Switch
+                checked={safelyDisposed}
+                onCheckedChange={setSafelyDisposed}
+            />
+           </div>
+           <div className="space-y-2">
+            <Label htmlFor="activity-date" className="flex items-center text-base">
+                <CalendarIcon className="mr-2 h-5 w-5 text-primary" />
+                Date
+            </Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !activityDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {activityDate ? format(activityDate, "PPP") : <span>Pick a date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={activityDate}
+                  onSelect={setActivityDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
           </div>
         </CardContent>
       </Card>

@@ -6,7 +6,11 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Recycle, Save } from 'lucide-react';
+import { Recycle, Save, Calendar as CalendarIcon } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 // Using a simplified factor for all recyclables for this calculator
 const RECYCLING_CO2_FACTOR = 1.6; // kg CO2 saved per kg recycled
@@ -14,6 +18,7 @@ const RECYCLING_CO2_FACTOR = 1.6; // kg CO2 saved per kg recycled
 export default function WasteSegregationForm() {
   const [totalWaste, setTotalWaste] = useState(50);
   const [recyclablePercent, setRecyclablePercent] = useState(60);
+  const [activityDate, setActivityDate] = useState<Date>();
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
@@ -62,6 +67,34 @@ export default function WasteSegregationForm() {
               className="text-lg"
             />
             <p className="text-xs text-muted-foreground">Enter the estimated percentage of waste that was recyclable.</p>
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="activity-date" className="flex items-center text-base">
+                <CalendarIcon className="mr-2 h-5 w-5 text-primary" />
+                Date
+            </Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !activityDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {activityDate ? format(activityDate, "PPP") : <span>Pick a date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={activityDate}
+                  onSelect={setActivityDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
           </div>
         </CardContent>
       </Card>

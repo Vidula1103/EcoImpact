@@ -6,11 +6,21 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Leaf, Save } from 'lucide-react';
+import { Leaf, Save, Calendar as CalendarIcon, MapPin } from 'lucide-react';
 import { carbonFactors } from '@/lib/data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+
 
 export default function TreePlantationForm() {
   const [trees, setTrees] = useState(10);
+  const [location, setLocation] = useState('Greenfield Park');
+  const [yearPlanted, setYearPlanted] = useState<Date>();
+  const [treeSpecies, setTreeSpecies] = useState('mixed');
+
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
@@ -29,9 +39,9 @@ export default function TreePlantationForm() {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Tree Plantation Data</CardTitle>
-          <CardDescription>Enter the number of trees you planted.</CardDescription>
+          <CardDescription>Enter the details of your tree planting activity.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="trees" className="flex items-center text-base">
               <Leaf className="mr-2 h-5 w-5 text-primary" />
@@ -43,6 +53,64 @@ export default function TreePlantationForm() {
               value={trees}
               onChange={(e) => setTrees(Math.max(0, Number(e.target.value)))}
               placeholder="e.g., 10"
+              className="text-lg"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="tree-species" className="flex items-center text-base">
+              Tree Species Type
+            </Label>
+             <Select onValueChange={setTreeSpecies} defaultValue={treeSpecies}>
+              <SelectTrigger id="tree-species">
+                <SelectValue placeholder="Select species" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="mixed">Mixed Species</SelectItem>
+                <SelectItem value="neem">Neem</SelectItem>
+                <SelectItem value="banyan">Banyan</SelectItem>
+                <SelectItem value="mango">Mango</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="year-planted" className="flex items-center text-base">
+                <CalendarIcon className="mr-2 h-5 w-5 text-primary" />
+                Year Planted
+            </Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !yearPlanted && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {yearPlanted ? format(yearPlanted, "PPP") : <span>Pick a date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={yearPlanted}
+                  onSelect={setYearPlanted}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="location" className="flex items-center text-base">
+                <MapPin className="mr-2 h-5 w-5 text-primary" />
+                Location
+            </Label>
+            <Input
+              id="location"
+              type="text"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="e.g., Greenfield Park"
               className="text-lg"
             />
           </div>
