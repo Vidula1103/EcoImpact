@@ -25,7 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Trash2 } from "lucide-react";
+import { Trash2, User, Phone } from "lucide-react";
 
 
 interface EnrichedParticipation extends ActivityParticipation {
@@ -120,6 +120,7 @@ export default function HistoryPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Activity</TableHead>
+                                    <TableHead>Leader Details</TableHead>
                                     <TableHead>Activity Date</TableHead>
                                     <TableHead>Time</TableHead>
                                     <TableHead>Status</TableHead>
@@ -131,6 +132,20 @@ export default function HistoryPage() {
                                 {enrichedParticipations.map(p => (
                                     <TableRow key={p.id}>
                                         <TableCell className="font-medium">{p.activityDetails?.name ?? 'Unknown Activity'}</TableCell>
+                                        <TableCell>
+                                            {p.activityDetails?.leader ? (
+                                                <div className="flex flex-col gap-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <User className="h-4 w-4 text-muted-foreground" />
+                                                        <span>{p.activityDetails.leader.name}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                                        <Phone className="h-3 w-3" />
+                                                        <span>{p.activityDetails.leader.contact.split('/')[1]?.trim()}</span>
+                                                    </div>
+                                                </div>
+                                            ) : '-'}
+                                        </TableCell>
                                         <TableCell>{p.activityDetails ? format(new Date(p.activityDetails.date), "PPP") : '-'}</TableCell>
                                         <TableCell>{p.activityDetails?.time ?? '-'}</TableCell>
                                         <TableCell>

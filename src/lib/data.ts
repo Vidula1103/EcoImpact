@@ -33,7 +33,7 @@ export const activities: Activity[] = [
     description: 'Join us to plant over 500 saplings and contribute to a greener city. All equipment will be provided.',
     date: '2024-08-15',
     time: '09:00 AM - 12:00 PM',
-    location: 'Greenfield Park',
+    location: 'Aarey Colony, Mumbai',
     type: 'upcoming',
     imageId: 'activity-tree-plantation',
     leader: {
@@ -45,10 +45,10 @@ export const activities: Activity[] = [
   {
     id: '2',
     name: 'Beach Cleaning Campaign',
-    description: 'Help us clean up Sunrise Beach and protect marine life. Gloves, bags, and refreshments will be available.',
+    description: 'Help us clean up Juhu Beach and protect marine life. Gloves, bags, and refreshments will be available.',
     date: '2024-08-22',
     time: '08:00 AM - 11:00 AM',
-    location: 'Sunrise Beach',
+    location: 'Juhu Beach, Mumbai',
     type: 'upcoming',
     imageId: 'activity-beach-cleaning',
     leader: {
@@ -63,7 +63,7 @@ export const activities: Activity[] = [
     description: 'An interactive workshop on how to segregate waste effectively at home and contribute to recycling efforts.',
     date: '2024-09-05',
     time: '03:00 PM - 05:00 PM',
-    location: 'Community Hall, Downtown',
+    location: 'Community Hall, Bandra',
     type: 'upcoming',
     imageId: 'activity-waste-segregation',
     leader: {
@@ -78,7 +78,7 @@ export const activities: Activity[] = [
     description: 'Dispose of your old electronics responsibly. We are setting up collection points across the city.',
     date: '2024-07-20',
     time: '10:00 AM - 04:00 PM',
-    location: 'Various Locations',
+    location: 'Various Locations in Mumbai',
     type: 'past',
     imageId: 'activity-ewaste-management',
     leader: {
@@ -93,7 +93,7 @@ export const activities: Activity[] = [
     description: 'A fun and educational camp for all ages focusing on climate change and sustainable living.',
     date: '2024-07-10',
     time: '11:00 AM - 03:00 PM',
-    location: 'City Central Park',
+    location: 'Sanjay Gandhi National Park, Mumbai',
     type: 'past',
     imageId: 'activity-awareness-camp',
     leader: {
