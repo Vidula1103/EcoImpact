@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -14,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
+import { ArrowLeft } from "lucide-react";
 
 const registerSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -111,8 +113,14 @@ export default function RegisterPage() {
 
   return (
     <div className="container flex min-h-[calc(100vh-4rem)] items-center justify-center py-12">
-      <Card className="mx-auto max-w-sm w-full shadow-lg">
-        <CardHeader>
+      <Card className="mx-auto max-w-sm w-full shadow-lg relative">
+        <Button variant="ghost" size="sm" asChild className="absolute top-3 left-3 text-muted-foreground">
+          <Link href="/">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Home
+          </Link>
+        </Button>
+        <CardHeader className="pt-12">
           <CardTitle className="text-xl font-headline">Sign Up</CardTitle>
           <CardDescription>
             Enter your information to create an account
@@ -194,5 +202,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-
-    

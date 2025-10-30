@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -17,6 +18,7 @@ import { useAuth } from "@/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
+import { ArrowLeft } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -96,8 +98,14 @@ export default function LoginPage() {
 
   return (
     <div className="container flex min-h-[calc(100vh-4rem)] items-center justify-center py-12">
-      <Card className="mx-auto max-w-sm w-full shadow-lg">
-        <CardHeader>
+      <Card className="mx-auto max-w-sm w-full shadow-lg relative">
+        <Button variant="ghost" size="sm" asChild className="absolute top-3 left-3 text-muted-foreground">
+          <Link href="/">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Home
+          </Link>
+        </Button>
+        <CardHeader className="pt-12">
           <CardTitle className="text-2xl font-headline">Login</CardTitle>
           <CardDescription>
             Enter your email below to login to your account
@@ -175,5 +183,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    

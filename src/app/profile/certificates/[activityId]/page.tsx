@@ -1,17 +1,19 @@
 
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { activities } from '@/lib/data';
 import Logo from '@/components/layout/logo';
 import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
+import { Download, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 
 export default function CertificatePage() {
     const { user } = useUser();
     const params = useParams();
     const activityId = params.activityId as string;
+    const router = useRouter();
 
     const activity = activities.find(a => a.id === activityId);
     
@@ -33,7 +35,11 @@ export default function CertificatePage() {
 
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 print:hidden">
+        <div className="fixed top-4 right-4 z-50 print:hidden flex gap-2">
+            <Button variant="outline" onClick={() => router.back()}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back
+            </Button>
             <Button onClick={handlePrint}>
                 <Download className="mr-2 h-4 w-4" />
                 Download / Print
