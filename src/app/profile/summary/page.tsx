@@ -6,11 +6,13 @@ import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebas
 import { collection } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMemo } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface Footprint {
     id: string;
     activityType: string;
     calculatedCo2Reduction: number;
+    activityDate?: string;
 }
 
 export default function SummaryPage() {
@@ -62,6 +64,10 @@ export default function SummaryPage() {
                         <Skeleton className="h-12 w-48 mx-auto" />
                     </div>
                     <Skeleton className="w-full h-80" />
+                    <div className="mt-8">
+                        <Skeleton className="h-8 w-1/4 mb-4" />
+                        <Skeleton className="w-full h-40" />
+                    </div>
                 </CardContent>
             </Card>
         )
@@ -73,7 +79,7 @@ export default function SummaryPage() {
                 <CardTitle>My Carbon Footprint Summary</CardTitle>
                 <CardDescription>A detailed breakdown of your positive environmental impact.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-8">
                 <div className="text-center p-6 bg-secondary rounded-lg">
                     <p className="text-muted-foreground">Your Total CO₂ Savings</p>
                     <p className="text-5xl font-bold text-primary">{totalSaved.toFixed(2)} kg</p>
@@ -95,6 +101,41 @@ export default function SummaryPage() {
                         </div>
                     )}
                 </div>
+
+                <div>
+                    <h3 className="text-xl font-semibold mb-4">Calculation History</h3>
+                    <div className="border rounded-lg">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead>Activity</TableHead>
+                                    <TableHead className="text-right">CO₂ Saved (kg)</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {footprintsData && footprintsData.length > 0 ? (
+                                    footprintsData.sort((a, b) => new Date(b.activityDate!).getTime() - new Date(a.activityDate!).getTime()).map(footprint => (
+                                        <TableRow key={footprint.id}>
+                                            <TableCell>
+                                                {footprint.activityDate ? new Date(footprint.activityDate).toLocaleDateString() : 'N/A'}
+                                            </TableCell>
+                                            <TableCell>{footprint.activityType}</TableCell>
+                                            <TableCell className="text-right">{footprint.calculatedCo2Reduction.toFixed(2)}</TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="text-center text-muted-foreground">
+                                            No history to display.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </div>
+
             </CardContent>
         </Card>
     );
