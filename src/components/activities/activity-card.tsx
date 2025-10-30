@@ -8,6 +8,9 @@ import type { Activity } from '@/lib/data';
 import { getImageById } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from "@/hooks/use-toast"
+import { useAuth, useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useState } from 'react';
 
 type ActivityCardProps = {
   activity: Activity;
@@ -15,15 +18,43 @@ type ActivityCardProps = {
 
 export default function ActivityCard({ activity }: ActivityCardProps) {
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const [isJoining, setIsJoining] = useState(false);
   const activityImage = getImageById(activity.imageId);
-  const leaderImage = getImageById(activity.leader.imageId);
+  
+  const handleJoin = async () => {
+    if (!auth.currentUser) {
+      toast({
+        variant: 'destructive',
+        title: 'Not Logged In',
+        description: 'You must be logged in to join an activity.',
+      });
+      return;
+    }
+    
+    setIsJoining(true);
+    try {
+      await addDoc(collection(firestore, 'activityParticipations'), {
+        userId: auth.currentUser.uid,
+        activityId: activity.id,
+        participationDate: serverTimestamp(),
+      });
 
-  const handleJoin = () => {
-    // In a real app, this would trigger a server action to register the user
-    toast({
-      title: "Successfully Joined!",
-      description: `You've signed up for ${activity.name}. Check your email for confirmation.`,
-    });
+      toast({
+        title: 'Successfully Joined!',
+        description: `You've signed up for ${activity.name}. Check your email for confirmation.`,
+      });
+    } catch (error) {
+      console.error('Error joining activity:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'Could not sign you up for the activity. Please try again.',
+      });
+    } finally {
+      setIsJoining(false);
+    }
   };
 
   return (
@@ -60,8 +91,8 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
         </div>
       </CardContent>
       <CardFooter>
-        <Button className="w-full" onClick={handleJoin} disabled={activity.type === 'past'}>
-          {activity.type === 'upcoming' ? 'Join Activity' : 'View Details'}
+        <Button className="w-full" onClick={handleJoin} disabled={activity.type === 'past' || isJoining}>
+          {isJoining ? 'Joining...' : (activity.type === 'upcoming' ? 'Join Activity' : 'View Details')}
           <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </CardFooter>

@@ -13,6 +13,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useAuth, useFirestore } from '@/firebase';
+import { collection, addDoc, doc, updateDoc, increment } from 'firebase/firestore';
 
 
 export default function TreePlantationForm() {
@@ -20,8 +22,11 @@ export default function TreePlantationForm() {
   const [location, setLocation] = useState('Greenfield Park');
   const [yearPlanted, setYearPlanted] = useState<Date>();
   const [treeSpecies, setTreeSpecies] = useState('mixed');
+  const [isSaving, setIsSaving] = useState(false);
 
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   const co2Savings = useMemo(() => {
     const factor = carbonFactors.treePlanted[treeSpecies as keyof typeof carbonFactors.treePlanted] || carbonFactors.treePlanted.mixed;
@@ -32,11 +37,49 @@ export default function TreePlantationForm() {
     return carbonFactors.treePlanted[treeSpecies as keyof typeof carbonFactors.treePlanted] || carbonFactors.treePlanted.mixed;
   }, [treeSpecies]);
 
-  const handleSave = () => {
-    toast({
-      title: 'Results Saved!',
-      description: `Your carbon saving of ${co2Savings.toFixed(2)} kg has been saved to your profile.`,
-    });
+  const handleSave = async () => {
+    if (!auth.currentUser) {
+        toast({
+            variant: "destructive",
+            title: "Not Logged In",
+            description: "You need to be logged in to save your results.",
+        });
+        return;
+    }
+    setIsSaving(true);
+    try {
+        const footprintData = {
+            userId: auth.currentUser.uid,
+            activityType: 'Tree Plantation',
+            treesPlanted: trees,
+            treeSpecies,
+            location,
+            activityDate: yearPlanted ? yearPlanted.toISOString() : new Date().toISOString(),
+            calculatedCo2Reduction: co2Savings,
+        };
+
+        const footprintCollectionRef = collection(firestore, `users/${auth.currentUser.uid}/footprints`);
+        await addDoc(footprintCollectionRef, footprintData);
+
+        const userDocRef = doc(firestore, `users/${auth.currentUser.uid}`);
+        await updateDoc(userDocRef, {
+            carbonFootprintSaved: increment(co2Savings)
+        });
+
+        toast({
+            title: 'Results Saved!',
+            description: `Your carbon saving of ${co2Savings.toFixed(2)} kg has been saved to your profile.`,
+        });
+    } catch (error) {
+        console.error("Error saving footprint:", error);
+        toast({
+            variant: "destructive",
+            title: 'Save Failed',
+            description: 'Could not save your results. Please try again.',
+        });
+    } finally {
+        setIsSaving(false);
+    }
   };
 
   return (
@@ -135,9 +178,13 @@ export default function TreePlantationForm() {
           </p>
         </CardContent>
         <CardFooter>
-          <Button className="w-full" onClick={handleSave}>
-            <Save className="mr-2 h-4 w-4" />
-            Save Results to Profile
+          <Button className="w-full" onClick={handleSave} disabled={isSaving}>
+            {isSaving ? 'Saving...' : (
+              <>
+                <Save className="mr-2 h-4 w-4" />
+                Save Results to Profile
+              </>
+            )}
           </Button>
         </CardFooter>
       </Card>
