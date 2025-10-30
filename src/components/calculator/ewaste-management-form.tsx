@@ -23,10 +23,14 @@ export default function EwasteManagementForm() {
   const { toast } = useToast();
 
   const co2Savings = useMemo(() => {
-    // Only calculate savings if safely disposed
     if (!safelyDisposed) return 0;
-    return eWaste * carbonFactors.eWasteRecycled;
-  }, [eWaste, safelyDisposed]);
+    const factor = carbonFactors.eWasteRecycled[deviceType as keyof typeof carbonFactors.eWasteRecycled] || 0;
+    return eWaste * factor;
+  }, [eWaste, deviceType, safelyDisposed]);
+
+  const selectedFactor = useMemo(() => {
+    return carbonFactors.eWasteRecycled[deviceType as keyof typeof carbonFactors.eWasteRecycled] || 0;
+  }, [deviceType]);
 
   const handleSave = () => {
     toast({
@@ -123,7 +127,7 @@ export default function EwasteManagementForm() {
           <p className="text-6xl font-bold text-primary">{co2Savings.toFixed(2)} kg</p>
           <p className="text-muted-foreground max-w-xs">
             {safelyDisposed ? 
-              `Recycling e-waste prevents hazardous materials from polluting the environment and recovers valuable resources.` :
+              `Recycling ${deviceType}s prevents hazardous materials from polluting the environment. Each kg saves ${selectedFactor} kg of CO₂.` :
               `CO₂ savings are only calculated for e-waste that is recycled or safely disposed.`
             }
           </p>

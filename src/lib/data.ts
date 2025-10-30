@@ -159,7 +159,12 @@ export const carbonFactors = {
     mango: 18,
   },
   electricitySaved: 0.85, // kg CO2 saved per kWh
-  eWasteRecycled: 10, // kg CO2 saved per kg of e-waste
+  eWasteRecycled: {
+    mobile: 12,
+    laptop: 25,
+    battery: 5,
+    appliance: 8,
+  },
   beachClean: {
     plastic: 1.5, // kg CO2 saved per kg of plastic
     metal: 2.1,
