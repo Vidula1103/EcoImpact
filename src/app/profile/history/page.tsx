@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, getDoc } from "firebase/firestore";
+import { collection, query, where, doc, getDoc, deleteDoc } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -13,6 +13,20 @@ import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Trash2 } from "lucide-react";
+
 
 interface EnrichedParticipation extends ActivityParticipation {
     activityDetails?: Activity;
@@ -21,6 +35,7 @@ interface EnrichedParticipation extends ActivityParticipation {
 export default function HistoryPage() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
+    const { toast } = useToast();
 
     // 1. Fetch user's participations
     const userParticipationQuery = useMemoFirebase(() => {
@@ -28,10 +43,31 @@ export default function HistoryPage() {
         return query(collection(firestore, 'activityParticipations'), where('userId', '==', user.uid));
     }, [user, firestore]);
 
-    const { data: participations, isLoading: areParticipationsLoading } = useCollection<ActivityParticipation>(userParticipationQuery);
+    const { data: participations, isLoading: areParticipationsLoading, error } = useCollection<ActivityParticipation>(userParticipationQuery);
 
     const [enrichedParticipations, setEnrichedParticipations] = useState<EnrichedParticipation[]>([]);
     const [isActivityLoading, setIsActivityLoading] = useState(false);
+    
+    const handleDelete = async (participationId: string) => {
+        if (!firestore) return;
+        const docRef = doc(firestore, 'activityParticipations', participationId);
+        try {
+            await deleteDoc(docRef);
+            toast({
+                title: "Cancellation Successful",
+                description: "You have been removed from the activity.",
+            });
+            // The real-time listener from useCollection will automatically update the UI
+        } catch (error) {
+            console.error("Error cancelling participation:", error);
+            toast({
+                variant: "destructive",
+                title: "Cancellation Failed",
+                description: "There was an error cancelling your participation. Please try again.",
+            });
+        }
+    };
+
 
     // 2. Fetch details for each participated activity
     useEffect(() => {
@@ -40,14 +76,7 @@ export default function HistoryPage() {
                 setIsActivityLoading(true);
                 const enrichedData: EnrichedParticipation[] = await Promise.all(
                     participations.map(async (p) => {
-                        // For this example, we'll find the activity from the static data.
-                        // In a real app, you would fetch each activity doc from Firestore.
                         const activity = staticActivities.find(a => a.id === p.activityId);
-                        
-                        // If you were fetching from Firestore:
-                        // const docRef = doc(firestore, 'activities', p.activityId);
-                        // const docSnap = await getDoc(docRef);
-                        // const activity = docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Activity : undefined;
                         
                         return {
                             ...p,
@@ -71,7 +100,7 @@ export default function HistoryPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Activity History</CardTitle>
-                <CardDescription>A record of all the environmental activities you've participated in, along with your registration details.</CardDescription>
+                <CardDescription>A record of all the environmental activities you've participated in.</CardDescription>
             </CardHeader>
             <CardContent>
                 {isLoading ? (
@@ -91,28 +120,56 @@ export default function HistoryPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Activity</TableHead>
-                                    <TableHead>Location</TableHead>
+                                    <TableHead>Activity Date</TableHead>
+                                    <TableHead>Time</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Date Joined</TableHead>
-                                    <TableHead>Your Contact</TableHead>
-                                    <TableHead>Your Age</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {enrichedParticipations.map(p => (
                                     <TableRow key={p.id}>
                                         <TableCell className="font-medium">{p.activityDetails?.name ?? 'Unknown Activity'}</TableCell>
-                                        <TableCell>{p.activityDetails?.location ?? '-'}</TableCell>
+                                        <TableCell>{p.activityDetails ? format(new Date(p.activityDetails.date), "PPP") : '-'}</TableCell>
+                                        <TableCell>{p.activityDetails?.time ?? '-'}</TableCell>
                                         <TableCell>
                                             <Badge variant={p.activityDetails?.type === 'past' ? 'secondary' : 'default'}>
-                                                {p.activityDetails?.type === 'past' ? 'Completed' : 'Joined'}
+                                                {p.activityDetails?.type === 'past' ? 'Completed' : 'Upcoming'}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
                                             {p.participationDate ? format(new Date(p.participationDate.seconds * 1000), "PPP") : '-'}
                                         </TableCell>
-                                        <TableCell>{p.userContact ?? '-'}</TableCell>
-                                        <TableCell>{p.userAge ?? '-'}</TableCell>
+                                        <TableCell className="text-right">
+                                            {p.activityDetails?.type === 'upcoming' && (
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                          <Trash2 className="h-4 w-4" />
+                                                          <span className="sr-only">Cancel Registration</span>
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will cancel your registration for the activity. This action cannot be undone.
+                                                        </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                        <AlertDialogCancel>Back</AlertDialogCancel>
+                                                        <AlertDialogAction
+                                                            onClick={() => handleDelete(p.id)}
+                                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                                        >
+                                                            Yes, Cancel
+                                                        </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            )}
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
