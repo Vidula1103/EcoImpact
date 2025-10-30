@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { activities } from "@/lib/data";
-import { MoreHorizontal, PlusCircle, QrCode } from "lucide-react";
+import { PlusCircle, QrCode, Edit, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminActivitiesPage() {
@@ -35,7 +34,7 @@ export default function AdminActivitiesPage() {
                 <TableHead>Date</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Participants</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -50,27 +49,21 @@ export default function AdminActivitiesPage() {
                   <TableCell>{activity.date}</TableCell>
                   <TableCell>{activity.location}</TableCell>
                   <TableCell>{Math.floor(Math.random() * 50) + 10}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                           <Link href={`/admin/activities/${activity.id}/qr`}>
-                            <QrCode className="mr-2 h-4 w-4" />
-                            View QR Code
-                           </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>View Participants</DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                  <TableCell className="text-right space-x-2">
+                    <Button variant="outline" size="sm" asChild>
+                       <Link href={`/admin/activities/${activity.id}/qr`}>
+                        <QrCode className="mr-2 h-4 w-4" />
+                        QR Code
+                       </Link>
+                    </Button>
+                     <Button variant="ghost" size="icon">
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit</span>
+                    </Button>
+                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                        <span className="sr-only">Delete</span>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
