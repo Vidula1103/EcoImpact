@@ -2,12 +2,10 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, Leaf, Recycle, Award } from 'lucide-react';
-import ActivityCard from '@/components/activities/activity-card';
-import { activities, impactStats, topVolunteers, getImageById } from '@/lib/data';
+import { impactStats, topVolunteers, getImageById } from '@/lib/data';
 import Link from 'next/link';
 
 export default function Home() {
-  const upcomingActivities = activities.filter(a => a.type === 'upcoming').slice(0, 3);
   const heroImage = getImageById('hero-image');
 
   return (
@@ -56,30 +54,6 @@ export default function Home() {
               <p className="mt-4 max-w-3xl mx-auto text-lg text-foreground/80">
                 To inspire and empower communities to take meaningful action for environmental protection. We focus on local initiatives with a global impact, from reforestation to waste reduction, creating a cleaner, healthier planet for generations to come.
               </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Upcoming Activities Section */}
-        <section id="activities" className="py-16 md:py-24 bg-secondary">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl font-headline">Ongoing & Upcoming Activities</h2>
-              <p className="mt-4 max-w-2xl mx-auto text-lg text-secondary-foreground/80">
-                Get involved! Here are some of our upcoming events.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {upcomingActivities.map(activity => (
-                <ActivityCard key={activity.id} activity={activity} />
-              ))}
-            </div>
-            <div className="mt-12 text-center">
-              <Button asChild variant="link" className="text-lg text-primary">
-                <Link href="/activities">
-                  View All Activities <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
             </div>
           </div>
         </section>
