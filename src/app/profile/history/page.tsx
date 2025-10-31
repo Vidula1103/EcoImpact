@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, addDoc, serverTimestamp, writeBatch } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -121,8 +121,8 @@ export default function HistoryPage() {
             const activityId = url.searchParams.get('activityId');
             const leaderId = url.searchParams.get('leaderId');
     
-            if (!activityId) {
-                throw new Error("Invalid QR code: activityId not found.");
+            if (!activityId || !leaderId) {
+                throw new Error("Invalid QR code: missing required information.");
             }
     
             const activityDetails = staticActivities.find(a => a.id === activityId);
@@ -130,17 +130,21 @@ export default function HistoryPage() {
                  throw new Error("Activity not found for this QR code.");
             }
     
+            // Use a batch to perform multiple writes atomically
+            const batch = writeBatch(firestore);
+    
+            // 1. Find the existing registration to update it
             const participationQuery = query(
                 collection(firestore, 'activityParticipations'),
                 where('userId', '==', user.uid),
                 where('activityId', '==', activityId),
                 where('status', '==', 'registered')
             );
-    
             const querySnapshot = await getDocs(participationQuery);
     
             if (querySnapshot.empty) {
-                const completedQuery = query(
+                // If no registration, check if already completed
+                 const completedQuery = query(
                     collection(firestore, 'activityParticipations'),
                     where('userId', '==', user.uid),
                     where('activityId', '==', activityId),
@@ -152,20 +156,26 @@ export default function HistoryPage() {
                 }
                 throw new Error("No active registration found for this activity. Please register first.");
             }
-    
+            
+            // Mark the registration as completed
             const participationDoc = querySnapshot.docs[0];
-            await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
+            batch.update(participationDoc.ref, {
                 status: 'completed',
                 participationDate: serverTimestamp(),
             });
     
-            await addDoc(collection(firestore, 'attendance'), {
+            // 2. Add a record to the main attendance collection
+            const attendanceColRef = collection(firestore, 'attendance');
+            batch.set(doc(attendanceColRef), {
                 userId: user.uid,
                 activityId: activityId,
                 leaderId: leaderId,
                 timestamp: serverTimestamp(),
                 status: 'completed',
             });
+    
+            // Commit the batch
+            await batch.commit();
     
             forceRefetch();
             setCompletedActivity({ id: activityId, name: activityDetails.name });
@@ -179,14 +189,21 @@ export default function HistoryPage() {
             });
         }
     };
-
-
+    
     const handleScanError = (errorMessage: any) => {
+        // Convert error to string to be safe
         const messageString = String(errorMessage);
-        if (messageString.includes("NotFoundException") || messageString.includes("No QR code found") || messageString.includes("No barcode or QR code detected")) {
-          return;
+        
+        // Ignore common "not found" errors which happen during active scanning
+        if (
+            messageString.includes("NotFoundException") ||
+            messageString.includes("No QR code found") || 
+            messageString.includes("No barcode or QR code detected")
+        ) {
+          return; // Suppress these expected errors
         }
 
+        // Log and show a toast for any other unexpected errors
         console.error(`QR Code scan error: ${messageString}`);
         toast({
             variant: "destructive",
