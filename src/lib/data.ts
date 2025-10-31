@@ -187,9 +187,9 @@ export const impactStats = {
 };
 
 export const topVolunteers = [
-  { name: 'Jane Doe', hours: 120 },
-  { name: 'John Smith', hours: 115 },
-  { name: 'Maria Garcia', hours: 100 },
+  { name: 'Priya Sharma', hours: 120 },
+  { name: 'Rahul Kumar', hours: 115 },
+  { name: 'Anjali Singh', hours: 100 },
 ];
 
 export const getImageById = (id: string) => {
