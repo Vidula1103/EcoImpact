@@ -184,15 +184,20 @@ export default function HistoryPage() {
     };
     
     const handleScanError = (errorMessage: any) => {
+        // Do not call toast() for common scanning errors that fire on every frame.
+        // This prevents the infinite loop error.
         const messageString = String(errorMessage);
         if (
             messageString.includes("NotFoundException") ||
             messageString.includes("No QR code found") || 
             messageString.includes("No barcode or QR code detected")
         ) {
+          // These errors are expected when no QR code is in view.
+          // We can safely ignore them and not trigger a state update.
           return;
         }
 
+        // For other, more critical errors (like camera permissions), show a toast.
         console.error(`QR Code scan error: ${messageString}`);
         toast({
             variant: "destructive",
