@@ -77,11 +77,6 @@ export default function HistoryPage() {
             });
           })
           .catch((serverError) => {
-            toast({
-                variant: "destructive",
-                title: "Cancellation Failed",
-                description: "There was an error cancelling your participation. Please try again.",
-            });
             const permissionError = new FirestorePermissionError({
                 path: docRef.path,
                 operation: 'delete',
@@ -120,7 +115,6 @@ export default function HistoryPage() {
             title: "QR Code Scanned!",
             description: `Redirecting to attendance page...`,
         });
-        // The QR code contains a URL, so we redirect the user to it.
         router.push(decodedText);
     };
 
@@ -271,5 +265,7 @@ export default function HistoryPage() {
         </Card>
     );
 }
+
+    
 
     
