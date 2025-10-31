@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { Leaf, Users, ShieldCheck, ListTodo } from "lucide-react"
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
-import { collection, doc, collectionGroup } from "firebase/firestore";
+import { collection, doc, collectionGroup, query, where } from "firebase/firestore";
 import type { Volunteer } from "@/lib/data";
 import { activities } from "@/lib/data";
 import { useMemo } from "react";
@@ -39,8 +39,11 @@ export default function AdminDashboardPage() {
 
   const volunteersQuery = useMemoFirebase(() => collection(firestore, 'volunteers'), [firestore]);
   
-  // Always query footprints now
-  const footprintsQuery = useMemoFirebase(() => collectionGroup(firestore, 'footprints'), [firestore]);
+  const footprintsQuery = useMemoFirebase(() => {
+    // This query requires admin privileges, so only run it if the user is an admin.
+    if (!isAdmin) return null;
+    return collectionGroup(firestore, 'footprints');
+  }, [firestore, isAdmin]);
 
 
   const { data: liveVolunteers, isLoading: volunteersLoading } = useCollection<Volunteer>(volunteersQuery);
@@ -81,7 +84,7 @@ export default function AdminDashboardPage() {
     return { totalVolunteers: allVolunteers.length, volunteerSignupsData: chartData };
   }, [liveVolunteers]);
 
-  // Combine live footprints with mock CO2 data
+  // Combine live footprints (if admin) with mock CO2 data
   const combinedFootprints = useMemo(() => {
     const mockFootprints: Footprint[] = allVolunteerSignups.map((signup, index) => ({
       id: `mock-fp-${index}`,
@@ -154,7 +157,7 @@ export default function AdminDashboardPage() {
             <Leaf className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-8 w-24" /> : (
+            {(isLoading && isAdmin) ? <Skeleton className="h-8 w-24" /> : (
               <div className="text-2xl font-bold">{totalCo2Saved.toFixed(2)} kg</div>
             )}
             <p className="text-xs text-muted-foreground">Total impact by all users</p>
@@ -170,7 +173,7 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
-              {isLoading ? <Skeleton className="h-full w-full" /> : (
+              {volunteersLoading ? <Skeleton className="h-full w-full" /> : (
                 <BarChart data={volunteerSignupsData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
@@ -189,7 +192,7 @@ export default function AdminDashboardPage() {
             <CardDescription>Total CO₂ saved per activity type across all users.</CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-[300px] w-full" /> : (
+            {(isLoading && isAdmin) ? <Skeleton className="h-[300px] w-full" /> : (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={carbonSavingsByActivityData} margin={{
                       top: 5,
