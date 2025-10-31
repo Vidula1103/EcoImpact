@@ -12,6 +12,7 @@ import { activities } from "@/lib/data";
 import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { mockVolunteers } from "@/lib/mock-volunteers";
+import { allVolunteerSignups } from "@/lib/mock-volunteer-signups";
 
 interface UserProfile {
     id: string;
@@ -38,7 +39,8 @@ export default function AdminDashboardPage() {
 
   const volunteersQuery = useMemoFirebase(() => collection(firestore, 'volunteers'), [firestore]);
   
-  const footprintsQuery = useMemoFirebase(() => isAdmin ? collectionGroup(firestore, 'footprints') : null, [firestore, isAdmin]);
+  // Always query footprints now
+  const footprintsQuery = useMemoFirebase(() => collectionGroup(firestore, 'footprints'), [firestore]);
 
 
   const { data: liveVolunteers, isLoading: volunteersLoading } = useCollection<Volunteer>(volunteersQuery);
@@ -79,15 +81,31 @@ export default function AdminDashboardPage() {
     return { totalVolunteers: allVolunteers.length, volunteerSignupsData: chartData };
   }, [liveVolunteers]);
 
-  const totalCo2Saved = useMemo(() => {
-    if (!footprints) return 0;
-    return footprints.reduce((acc, fp) => acc + (fp.calculatedCo2Reduction || 0), 0);
+  // Combine live footprints with mock CO2 data
+  const combinedFootprints = useMemo(() => {
+    const mockFootprints: Footprint[] = allVolunteerSignups.map((signup, index) => ({
+      id: `mock-fp-${index}`,
+      activityType: signup.areasOfInterest,
+      calculatedCo2Reduction: signup.co2Consumption,
+    }));
+
+    if (!footprints) {
+      return mockFootprints;
+    }
+
+    const liveFootprintIds = new Set(footprints.map(fp => fp.id));
+    const uniqueMockFootprints = mockFootprints.filter(mfp => !liveFootprintIds.has(mfp.id));
+
+    return [...footprints, ...uniqueMockFootprints];
   }, [footprints]);
+
+
+  const totalCo2Saved = useMemo(() => {
+    return combinedFootprints.reduce((acc, fp) => acc + (fp.calculatedCo2Reduction || 0), 0);
+  }, [combinedFootprints]);
   
   const carbonSavingsByActivityData = useMemo(() => {
-    if (!footprints) return [];
-
-    const activityTotals = footprints.reduce((acc, curr) => {
+    const activityTotals = combinedFootprints.reduce((acc, curr) => {
         const activityType = curr.activityType || 'Uncategorized';
         if (!acc[activityType]) {
             acc[activityType] = 0;
@@ -100,19 +118,11 @@ export default function AdminDashboardPage() {
         activity,
         saved: parseFloat(saved.toFixed(2)),
     }));
-  }, [footprints]);
+  }, [combinedFootprints]);
 
 
-  const isLoading = isUserLoading || isAdminRoleLoading || volunteersLoading || (isAdmin && footprintsLoading);
+  const isLoading = isUserLoading || isAdminRoleLoading || volunteersLoading || footprintsLoading;
   
-  const renderNoPermissions = () => (
-    <div className="text-center text-muted-foreground p-8 bg-secondary rounded-lg">
-      <ShieldCheck className="mx-auto h-12 w-12 text-primary mb-4" />
-      <h3 className="text-xl font-semibold">Admin Permissions Required</h3>
-      <p>You do not have permission to view these analytics. Please contact the system administrator.</p>
-    </div>
-  );
-
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold font-headline">Admin Dashboard</h1>
@@ -145,7 +155,7 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             {isLoading ? <Skeleton className="h-8 w-24" /> : (
-              isAdmin ? <div className="text-2xl font-bold">{totalCo2Saved.toFixed(2)} kg</div> : <div className="text-sm text-muted-foreground">Admin Only</div>
+              <div className="text-2xl font-bold">{totalCo2Saved.toFixed(2)} kg</div>
             )}
             <p className="text-xs text-muted-foreground">Total impact by all users</p>
           </CardContent>
@@ -180,7 +190,6 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             {isLoading ? <Skeleton className="h-[300px] w-full" /> : (
-              !isAdmin ? renderNoPermissions() : (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={carbonSavingsByActivityData} margin={{
                       top: 5,
@@ -196,7 +205,6 @@ export default function AdminDashboardPage() {
                     <Bar dataKey="saved" name="CO₂ Saved (kg)" fill="hsl(var(--primary))" />
                   </BarChart>
                 </ResponsiveContainer>
-              )
             )}
           </CardContent>
         </Card>
