@@ -340,6 +340,30 @@ export default function HistoryPage() {
                     </div>
                 )}
             </CardContent>
+            <CardFooter className="justify-end">
+                <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <QrCode className="mr-2 h-4 w-4"/>
+                            Scan QR Code
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Scan Attendance QR</DialogTitle>
+                            <DialogDescription>
+                                Point your camera at the QR code provided by the activity leader.
+                            </DialogDescription>
+                        </DialogHeader>
+                        {isScannerOpen && (
+                        <QrScanner 
+                            onScanSuccess={handleScanSuccess}
+                            onScanFailure={handleScanError}
+                        />
+                        )}
+                    </DialogContent>
+                </Dialog>
+            </CardFooter>
         </Card>
         <AlertDialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
             <AlertDialogContent>
