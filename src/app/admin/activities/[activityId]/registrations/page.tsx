@@ -30,12 +30,14 @@ export default function ActivityRegistrationsPage() {
     const activity = useMemo(() => activities.find(a => a.id === activityId), [activityId]);
 
     const registrationsQuery = useMemoFirebase(() => {
+        if (!activityId) return null;
         return query(collection(firestore, 'activityParticipations'), where('activityId', '==', activityId));
     }, [firestore, activityId]);
 
     const { data: liveRegistrations, isLoading } = useCollection<ActivityParticipation>(registrationsQuery);
 
     const combinedRegistrations = useMemo(() => {
+        if (!activityId) return [];
         const allRegistrations = [...(liveRegistrations || [])];
         const liveRegEmails = new Set(allRegistrations.map(r => r.userEmail));
         
