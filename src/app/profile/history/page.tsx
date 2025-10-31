@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, getDoc, deleteDoc } from "firebase/firestore";
+import { collection, query, where, doc, deleteDoc } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -25,7 +25,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -33,7 +33,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import { Trash2, User, Phone, FileText, QrCode } from "lucide-react";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
@@ -52,6 +52,7 @@ export default function HistoryPage() {
     const { toast } = useToast();
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
+    const [activeScannerId, setActiveScannerId] = useState<string | null>(null);
 
     // 1. Fetch user's participations
     const userParticipationQuery = useMemoFirebase(() => {
@@ -59,7 +60,7 @@ export default function HistoryPage() {
         return query(collection(firestore, 'activityParticipations'), where('userId', '==', user.uid));
     }, [user, firestore]);
 
-    const { data: participations, isLoading: areParticipationsLoading, error } = useCollection<ActivityParticipation>(userParticipationQuery);
+    const { data: participations, isLoading: areParticipationsLoading } = useCollection<ActivityParticipation>(userParticipationQuery);
 
     const [enrichedParticipations, setEnrichedParticipations] = useState<EnrichedParticipation[]>([]);
     const [isActivityLoading, setIsActivityLoading] = useState(false);
@@ -76,7 +77,6 @@ export default function HistoryPage() {
             });
           })
           .catch((serverError) => {
-            // The UI will show a generic error via toast, but the dev console will have the rich error.
             toast({
                 variant: "destructive",
                 title: "Cancellation Failed",
@@ -93,13 +93,12 @@ export default function HistoryPage() {
 
     // 2. Fetch details for each participated activity
     useEffect(() => {
-        if (participations && participations.length > 0) {
+        if (participations) {
             const fetchActivityDetails = async () => {
                 setIsActivityLoading(true);
                 const enrichedData: EnrichedParticipation[] = await Promise.all(
                     participations.map(async (p) => {
                         const activity = staticActivities.find(a => a.id === p.activityId);
-                        
                         return {
                             ...p,
                             activityDetails: activity,
@@ -111,12 +110,11 @@ export default function HistoryPage() {
                 setIsActivityLoading(false);
             };
             fetchActivityDetails();
-        } else if (participations) {
-            setEnrichedParticipations([]);
         }
-    }, [participations, firestore]);
+    }, [participations]);
 
     const handleScanSuccess = (decodedText: string) => {
+        setActiveScannerId(null);
         setIsScannerOpen(false);
         toast({
             title: "QR Code Scanned!",
@@ -128,6 +126,11 @@ export default function HistoryPage() {
 
     const handleScanError = (errorMessage: string) => {
         console.error(`QR Code scan error: ${errorMessage}`);
+        toast({
+            variant: "destructive",
+            title: "Scan Error",
+            description: "Could not scan the QR code. Please try again.",
+        });
     };
 
     const isLoading = isUserLoading || areParticipationsLoading || isActivityLoading;
@@ -142,16 +145,16 @@ export default function HistoryPage() {
                 {isLoading ? (
                     <div className="space-y-4">
                         {Array.from({ length: 3 }).map((_, i) => (
-                           <div key={i} className="flex items-center space-x-4">
+                           <div key={i} className="flex items-center space-x-4 p-4 border rounded-lg">
                              <div className="space-y-2 w-full">
+                               <Skeleton className="h-6 w-3/4" />
                                <Skeleton className="h-4 w-full" />
-                               <Skeleton className="h-4 w-[90%]" />
                              </div>
                            </div>
                         ))}
                     </div>
                 ) : enrichedParticipations.length > 0 ? (
-                    <div className="border rounded-lg">
+                    <div className="border rounded-lg overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -193,9 +196,9 @@ export default function HistoryPage() {
                                         </TableCell>
                                         <TableCell>
                                              {p.status === 'registered' && (
-                                                <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
+                                                <Dialog open={isScannerOpen && activeScannerId === p.id} onOpenChange={(isOpen) => { setIsScannerOpen(isOpen); if (!isOpen) setActiveScannerId(null); }}>
                                                     <DialogTrigger asChild>
-                                                        <Button variant="outline" size="sm">
+                                                        <Button variant="outline" size="sm" onClick={() => { setActiveScannerId(p.id); setIsScannerOpen(true); }}>
                                                             <QrCode className="mr-2 h-4 w-4"/>
                                                             Scan QR
                                                         </Button>
@@ -215,7 +218,7 @@ export default function HistoryPage() {
                                                 </Dialog>
                                              )}
                                         </TableCell>
-                                        <TableCell className="text-right space-x-2">
+                                        <TableCell className="text-right">
                                             {p.status === 'registered' ? (
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
