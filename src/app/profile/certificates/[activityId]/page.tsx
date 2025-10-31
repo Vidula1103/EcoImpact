@@ -45,8 +45,9 @@ export default function CertificatePage() {
                 Download / Print
             </Button>
         </div>
-        <div className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-4 border-primary print:shadow-none print:border-none print:m-0 print:p-8">
+        <div className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-8 border-primary print:shadow-none print:border-none print:m-0 print:p-8">
             <style jsx global>{`
+                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap');
                 @media print {
                     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     @page {
@@ -55,21 +56,21 @@ export default function CertificatePage() {
                     }
                 }
             `}</style>
-            <div className="w-full h-full border-2 border-primary relative flex flex-col justify-between p-8">
+            <div className="w-full h-full border-2 border-accent-foreground relative flex flex-col justify-between p-8">
                 {/* Decorative corners */}
-                <div className="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-accent"></div>
-                <div className="absolute top-0 right-0 w-16 h-16 border-t-4 border-r-4 border-accent"></div>
-                <div className="absolute bottom-0 left-0 w-16 h-16 border-b-4 border-l-4 border-accent"></div>
-                <div className="absolute bottom-0 right-0 w-16 h-16 border-b-4 border-r-4 border-accent"></div>
+                <div className="absolute top-0 left-0 w-20 h-20 border-t-4 border-l-4 border-primary"></div>
+                <div className="absolute top-0 right-0 w-20 h-20 border-t-4 border-r-4 border-primary"></div>
+                <div className="absolute bottom-0 left-0 w-20 h-20 border-b-4 border-l-4 border-primary"></div>
+                <div className="absolute bottom-0 right-0 w-20 h-20 border-b-4 border-r-4 border-primary"></div>
 
                 <header className="text-center">
-                    <div className="flex justify-center mb-4">
+                    <div className="flex justify-center mb-4 scale-110">
                         <Logo />
                     </div>
                     <h1 className="text-5xl font-bold text-primary" style={{fontFamily: "'Playfair Display', serif"}}>
                         Certificate of Completion
                     </h1>
-                    <p className="text-lg mt-2">This certificate is proudly presented to</p>
+                    <p className="text-lg mt-2 text-gray-600">This certificate is proudly presented to</p>
                 </header>
                 
                 <main className="text-center my-8">
@@ -79,20 +80,20 @@ export default function CertificatePage() {
                 </main>
 
                 <section className="text-center">
-                    <p className="text-lg">For successfully completing the</p>
+                    <p className="text-lg text-gray-600">For successfully completing the</p>
                     <p className="text-3xl font-semibold text-primary mt-2">{activity.name}</p>
-                    <p className="text-md mt-1">on {new Date(activity.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.</p>
-                    <p className="text-md mt-4">Your contribution helped save an estimated <span className="font-bold">{carbonContribution} kg</span> of CO₂.</p>
+                    <p className="text-md mt-1 text-gray-500">on {new Date(activity.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.</p>
+                    <p className="text-md mt-4 text-gray-600">Your contribution helped save an estimated <span className="font-bold text-primary">{carbonContribution} kg</span> of CO₂.</p>
                 </section>
                 
                 <footer className="mt-auto pt-8 flex justify-between items-end">
                     <div className="text-center">
-                        <p className="font-bold border-b border-gray-400 pb-1 px-4">{activity.leader.name}</p>
-                        <p className="text-sm">Activity Leader, EcoImpact</p>
+                        <p className="font-bold border-b-2 border-gray-400 pb-1 px-4 text-gray-700">{activity.leader.name}</p>
+                        <p className="text-sm text-gray-500">Activity Leader, EcoImpact</p>
                     </div>
                     <div className="text-center">
-                        <p className="font-bold border-b border-gray-400 pb-1 px-4">{new Date().toLocaleDateString()}</p>
-                        <p className="text-sm">Date Issued</p>
+                        <p className="font-bold border-b-2 border-gray-400 pb-1 px-4 text-gray-700">{new Date().toLocaleDateString()}</p>
+                        <p className="text-sm text-gray-500">Date Issued</p>
                     </div>
                 </footer>
             </div>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -52,12 +53,14 @@ export default function CertificatesPage() {
                 ) : completedParticipations && completedParticipations.length > 0 ? (
                     completedParticipations.map(participation => {
                         const activity = activities.find(a => a.id === participation.activityId);
+                        if (!activity) return null;
+                        
                         return (
-                            <div key={participation.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border rounded-lg">
+                            <div key={participation.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors">
                                 <div className="flex items-center mb-4 sm:mb-0">
                                     <Award className="h-8 w-8 text-primary mr-4" />
                                     <div>
-                                        <h3 className="font-semibold">{activity ? activity.name : 'Completed Activity'}</h3>
+                                        <h3 className="font-semibold">{activity.name}</h3>
                                         <p className="text-sm text-muted-foreground">
                                             Completed on: {participation.participationDate ? new Date(participation.participationDate.seconds * 1000).toLocaleDateString() : 'N/A'}
                                         </p>
@@ -66,7 +69,7 @@ export default function CertificatesPage() {
                                 <Button asChild>
                                     <Link href={`/profile/certificates/${participation.activityId}`}>
                                         <FileText className="mr-2 h-4 w-4" />
-                                        Generate Certificate
+                                        View Certificate
                                     </Link>
                                 </Button>
                             </div>
