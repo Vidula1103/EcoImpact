@@ -26,6 +26,7 @@ const adminNavItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: BarChart },
   { href: "/admin/activities", label: "Activities", icon: ListTodo },
   { href: "/admin/volunteers", label: "Volunteers", icon: Users },
+  { href: "/admin/users", label: "Users", icon: Users },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
