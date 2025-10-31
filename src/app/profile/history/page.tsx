@@ -160,6 +160,7 @@ export default function HistoryPage() {
                                     <TableHead>Activity Date</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Date Joined</TableHead>
+                                    <TableHead>Scanner</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -190,55 +191,57 @@ export default function HistoryPage() {
                                         <TableCell>
                                             {p.participationDate ? format(new Date(p.participationDate.seconds * 1000), "PPP") : '-'}
                                         </TableCell>
+                                        <TableCell>
+                                             {p.status === 'registered' && (
+                                                <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
+                                                    <DialogTrigger asChild>
+                                                        <Button variant="outline" size="sm">
+                                                            <QrCode className="mr-2 h-4 w-4"/>
+                                                            Scan QR
+                                                        </Button>
+                                                    </DialogTrigger>
+                                                    <DialogContent>
+                                                        <DialogHeader>
+                                                            <DialogTitle>Scan Attendance QR</DialogTitle>
+                                                            <DialogDescription>
+                                                                Point your camera at the QR code provided by the activity leader.
+                                                            </DialogDescription>
+                                                        </DialogHeader>
+                                                        <QrScanner 
+                                                            onScanSuccess={handleScanSuccess}
+                                                            onScanFailure={handleScanError}
+                                                        />
+                                                    </DialogContent>
+                                                </Dialog>
+                                             )}
+                                        </TableCell>
                                         <TableCell className="text-right space-x-2">
                                             {p.status === 'registered' ? (
-                                                <>
-                                                    <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
-                                                        <DialogTrigger asChild>
-                                                            <Button variant="outline" size="sm">
-                                                                <QrCode className="mr-2 h-4 w-4"/>
-                                                                Scan QR
-                                                            </Button>
-                                                        </DialogTrigger>
-                                                        <DialogContent>
-                                                            <DialogHeader>
-                                                                <DialogTitle>Scan Attendance QR</DialogTitle>
-                                                                <DialogDescription>
-                                                                    Point your camera at the QR code provided by the activity leader.
-                                                                </DialogDescription>
-                                                            </DialogHeader>
-                                                            <QrScanner 
-                                                                onScanSuccess={handleScanSuccess}
-                                                                onScanFailure={handleScanError}
-                                                            />
-                                                        </DialogContent>
-                                                    </Dialog>
-                                                    <AlertDialog>
-                                                        <AlertDialogTrigger asChild>
-                                                            <Button variant="destructive" size="sm">
-                                                            <Trash2 className="mr-2 h-4 w-4" />
-                                                            Cancel
-                                                            </Button>
-                                                        </AlertDialogTrigger>
-                                                        <AlertDialogContent>
-                                                            <AlertDialogHeader>
-                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                            <AlertDialogDescription>
-                                                                This will cancel your registration for the activity. This action cannot be undone.
-                                                            </AlertDialogDescription>
-                                                            </AlertDialogHeader>
-                                                            <AlertDialogFooter>
-                                                            <AlertDialogCancel>Back</AlertDialogCancel>
-                                                            <AlertDialogAction
-                                                                onClick={() => handleDelete(p.id)}
-                                                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                                            >
-                                                                Yes, Cancel
-                                                            </AlertDialogAction>
-                                                            </AlertDialogFooter>
-                                                        </AlertDialogContent>
-                                                    </AlertDialog>
-                                                </>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="destructive" size="sm">
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        Cancel
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will cancel your registration for the activity. This action cannot be undone.
+                                                        </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                        <AlertDialogCancel>Back</AlertDialogCancel>
+                                                        <AlertDialogAction
+                                                            onClick={() => handleDelete(p.id)}
+                                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                                        >
+                                                            Yes, Cancel
+                                                        </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
                                             ) : p.status === 'completed' ? (
                                                 <Button variant="outline" size="sm" asChild>
                                                     <Link href={`/profile/certificates/${p.activityId}`}>
