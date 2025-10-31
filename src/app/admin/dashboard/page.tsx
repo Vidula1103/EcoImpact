@@ -37,13 +37,10 @@ export default function AdminDashboardPage() {
 
   const volunteersQuery = useMemoFirebase(() => collection(firestore, 'volunteers'), [firestore]);
   
-  // Conditionally create queries only if the user is an admin
-  const usersQuery = useMemoFirebase(() => isAdmin ? collection(firestore, 'users') : null, [firestore, isAdmin]);
   const footprintsQuery = useMemoFirebase(() => isAdmin ? collectionGroup(firestore, 'footprints') : null, [firestore, isAdmin]);
 
 
   const { data: volunteers, isLoading: volunteersLoading } = useCollection<Volunteer>(volunteersQuery);
-  const { data: users, isLoading: usersLoading } = useCollection<UserProfile>(usersQuery);
   const { data: footprints, isLoading: footprintsLoading } = useCollection<Footprint>(footprintsQuery as any);
   
   const upcomingActivitiesCount = useMemo(() => {
@@ -56,8 +53,7 @@ export default function AdminDashboardPage() {
     const monthlySignups: { [key: string]: number } = {};
 
     volunteers.forEach(v => {
-      // Handle both string and timestamp formats for joinedDate
-      const date = typeof (v as any).joinedDate === 'string' ? new Date((v as any).joinedDate) : new Date((v as any).joinedDate.seconds * 1000);
+      const date = v.joinedDate ? new Date(v.joinedDate.seconds * 1000) : new Date();
       const month = date.toLocaleString('default', { month: 'short' });
       monthlySignups[month] = (monthlySignups[month] || 0) + 1;
     });
@@ -93,7 +89,7 @@ export default function AdminDashboardPage() {
   }, [footprints]);
 
 
-  const isLoading = isUserLoading || isAdminRoleLoading || volunteersLoading || (isAdmin && (usersLoading || footprintsLoading));
+  const isLoading = isUserLoading || isAdminRoleLoading || volunteersLoading || (isAdmin && footprintsLoading);
   
   const renderNoPermissions = () => (
     <div className="text-center text-muted-foreground p-8 bg-secondary rounded-lg">
