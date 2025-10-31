@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -20,6 +21,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from "@/firebase/error-emitter";
@@ -249,7 +251,7 @@ export default function AdminVolunteersPage() {
             </CardContent>
         </Card>
 
-        <VolunteerAnalytics allSignups={allVolunteerSignups} liveSignups={liveSignups || []} isLoading={signupsLoading || isAdminRoleLoading} />
+        <VolunteerAnalytics allSignups={allVolunteerSignups} liveSignups={liveSignups || []} isLoading={signupsLoading || isAdminRoleLoading} isAdmin={isAdmin} />
       </div>
     </div>
   );
