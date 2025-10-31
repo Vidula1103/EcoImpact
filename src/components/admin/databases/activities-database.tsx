@@ -7,22 +7,45 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Download, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Download, MoreHorizontal, Pencil, ShieldCheck, Trash2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { activities as staticActivities } from '@/lib/data';
 import { CardContent } from '@/components/ui/card';
 import { format } from 'date-fns';
+import { useDoc, useUser, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
-type Activity = (typeof staticActivities)[0];
+
+type Activity = (typeof staticActivities)[0] & { participants: string[] };
 
 export default function ActivitiesDatabase() {
+    const firestore = useFirestore();
+    const { user: authUser, isUserLoading } = useUser();
+
     const [searchTerm, setSearchTerm] = useState('');
     const [filterMonth, setFilterMonth] = useState('All');
-    const [isLoading, setIsLoading] = useState(false); // Placeholder for loading state
+
+    const adminRoleDocRef = useMemoFirebase(() => {
+        if (!authUser) return null;
+        return doc(firestore, 'roles_admin', authUser.uid);
+    }, [authUser, firestore]);
+    
+    const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleDocRef);
+    const isAdmin = useMemo(() => !!adminRole, [adminRole]);
+
+    const activitiesQuery = useMemoFirebase(() => {
+        if (!isAdmin) return null;
+        return collection(firestore, 'databases', 'activities');
+    }, [firestore, isAdmin]);
+
+    const { data: activities, isLoading: areActivitiesLoading } = useCollection<Activity>(activitiesQuery as any);
+
+    const isLoading = isUserLoading || isAdminRoleLoading || areActivitiesLoading;
 
     const filteredActivities = useMemo(() => {
-        return staticActivities.filter(activity => {
+        const sourceActivities = activities || staticActivities; // Use live data if available, else fall back to static
+        return sourceActivities.filter(activity => {
             const matchesSearch = activity.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                                   activity.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
                                   activity.leader.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -32,10 +55,21 @@ export default function ActivitiesDatabase() {
 
             return matchesSearch && matchesMonth;
         });
-    }, [searchTerm, filterMonth]);
+    }, [activities, searchTerm, filterMonth]);
+    
+    const renderNoPermissions = () => (
+        <div className="text-center text-muted-foreground p-8 bg-secondary rounded-lg col-span-full">
+            <ShieldCheck className="mx-auto h-12 w-12 text-primary mb-4" />
+            <h3 className="text-xl font-semibold">Admin Permissions Required</h3>
+            <p>You do not have permission to view this database.</p>
+        </div>
+    );
+
 
     return (
         <CardContent>
+            {!isAdmin && !isLoading ? renderNoPermissions() : (
+            <>
              <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
                 <Input
                     placeholder="Search by name, location, or leader..."
@@ -85,7 +119,7 @@ export default function ActivitiesDatabase() {
                                 <TableCell>{format(new Date(activity.date), 'PPP')} at {activity.time}</TableCell>
                                 <TableCell>{activity.location}</TableCell>
                                 <TableCell>{activity.leader.name}</TableCell>
-                                <TableCell>{Math.floor(Math.random() * 50) + 10}</TableCell>
+                                <TableCell>{(activity as any).participants?.length || Math.floor(Math.random() * 50) + 10}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -107,7 +141,8 @@ export default function ActivitiesDatabase() {
                     )}
                 </TableBody>
             </Table>
+            </>
+            )}
         </CardContent>
     );
 }
-
