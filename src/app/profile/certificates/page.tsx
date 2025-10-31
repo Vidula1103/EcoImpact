@@ -7,11 +7,9 @@ import { Award, FileText } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Activity } from "@/lib/data";
 import { activities } from "@/lib/data";
 import Link from "next/link";
 import type { ActivityParticipation } from "@/lib/types";
-
 
 export default function CertificatesPage() {
     const { user, isUserLoading } = useUser();
@@ -62,7 +60,7 @@ export default function CertificatesPage() {
                                     <div>
                                         <h3 className="font-semibold">{activity.name}</h3>
                                         <p className="text-sm text-muted-foreground">
-                                            Completed on: {participation.participationDate ? new Date(participation.participationDate.seconds * 1000).toLocaleDateString() : 'N/A'}
+                                            Completed on: {participation.participationDate ? (typeof participation.participationDate === 'string' ? new Date(participation.participationDate) : new Date(participation.participationDate.seconds * 1000)).toLocaleDateString() : 'N/A'}
                                         </p>
                                     </div>
                                 </div>
