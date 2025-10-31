@@ -8,17 +8,22 @@ import Logo from '@/components/layout/logo';
 import { Button } from '@/components/ui/button';
 import { Download, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 export default function CertificatePage() {
     const { user } = useUser();
     const params = useParams();
     const activityId = params.activityId as string;
     const router = useRouter();
+    const [carbonContribution, setCarbonContribution] = useState('0.00');
 
     const activity = activities.find(a => a.id === activityId);
     
-    // Placeholder - in a real app, this would be calculated based on the activity
-    const carbonContribution = (Math.random() * 20 + 5).toFixed(2);
+    useEffect(() => {
+        // This will only run on the client, after initial hydration
+        setCarbonContribution((Math.random() * 20 + 5).toFixed(2));
+    }, []);
+
 
     if (!activity || !user) {
         return (
@@ -35,7 +40,7 @@ export default function CertificatePage() {
 
     return (
       <>
-        <div id="print-controls" className="absolute top-4 right-4 z-50 flex gap-2">
+        <div id="print-controls" className="fixed bottom-4 right-4 z-50 flex gap-2">
             <Button variant="outline" onClick={() => router.back()}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Certificates
@@ -52,6 +57,9 @@ export default function CertificatePage() {
                 @media print {
                     body * {
                         visibility: hidden;
+                    }
+                    #print-controls {
+                        display: none;
                     }
                     #certificate-container, #certificate-container * {
                         visibility: visible;
