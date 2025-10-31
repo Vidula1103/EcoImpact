@@ -16,7 +16,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import Logo from "@/components/layout/logo"
-import { BarChart, ListTodo, Users, Home } from "lucide-react"
+import { BarChart, ListTodo, Users, Home, TrendingUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import UserNav from "@/components/layout/user-nav"
 import { useEffect, useState } from "react"
@@ -25,6 +25,7 @@ const adminNavItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: BarChart },
   { href: "/admin/activities", label: "Activities", icon: ListTodo },
   { href: "/admin/volunteers", label: "Volunteers", icon: Users },
+  { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -81,7 +82,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href)}
                     tooltip={item.label}
                   >
                     <item.icon />
