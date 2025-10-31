@@ -1,11 +1,12 @@
 
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { Leaf, Users, ShieldCheck, ListTodo } from "lucide-react"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 import type { Volunteer } from "@/lib/data";
 import { activities } from "@/lib/data";
 import { useMemo } from "react";
@@ -24,10 +25,21 @@ interface Footprint {
 
 export default function AdminDashboardPage() {
   const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+
+  const adminRoleDocRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'roles_admin', user.uid);
+  }, [user, firestore]);
+  
+  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleDocRef);
+  const isAdmin = useMemo(() => !!adminRole, [adminRole]);
 
   const volunteersQuery = useMemoFirebase(() => collection(firestore, 'volunteers'), [firestore]);
-  const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
-  const footprintsQuery = useMemoFirebase(() => collection(firestore, 'footprints'), [firestore]);
+  
+  // Conditionally create queries only if the user is an admin
+  const usersQuery = useMemoFirebase(() => isAdmin ? collection(firestore, 'users') : null, [firestore, isAdmin]);
+  const footprintsQuery = useMemoFirebase(() => isAdmin ? collection(firestore, 'footprints') : null, [firestore, isAdmin]);
 
   const { data: volunteers, isLoading: volunteersLoading } = useCollection<Volunteer>(volunteersQuery);
   const { data: users, isLoading: usersLoading } = useCollection<UserProfile>(usersQuery);
@@ -43,12 +55,10 @@ export default function AdminDashboardPage() {
     const monthlySignups: { [key: string]: number } = {};
 
     volunteers.forEach(v => {
-      if (v.joinedDate) {
-        // Handle both string and timestamp formats for joinedDate
-        const date = typeof v.joinedDate === 'string' ? new Date(v.joinedDate) : new Date(v.joinedDate.seconds * 1000);
-        const month = date.toLocaleString('default', { month: 'short' });
-        monthlySignups[month] = (monthlySignups[month] || 0) + 1;
-      }
+      // Handle both string and timestamp formats for joinedDate
+      const date = typeof v.joinedDate === 'string' ? new Date(v.joinedDate) : new Date((v.joinedDate as any).seconds * 1000);
+      const month = date.toLocaleString('default', { month: 'short' });
+      monthlySignups[month] = (monthlySignups[month] || 0) + 1;
     });
 
     const chartData = Object.keys(monthlySignups).map(month => ({
@@ -82,7 +92,15 @@ export default function AdminDashboardPage() {
   }, [footprints]);
 
 
-  const isLoading = volunteersLoading || usersLoading || footprintsLoading;
+  const isLoading = isUserLoading || isAdminRoleLoading || volunteersLoading || (isAdmin && (usersLoading || footprintsLoading));
+  
+  const renderNoPermissions = () => (
+    <div className="text-center text-muted-foreground p-8 bg-secondary rounded-lg">
+      <ShieldCheck className="mx-auto h-12 w-12 text-primary mb-4" />
+      <h3 className="text-xl font-semibold">Admin Permissions Required</h3>
+      <p>You do not have permission to view these analytics. Please contact the system administrator.</p>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -115,7 +133,9 @@ export default function AdminDashboardPage() {
             <Leaf className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">{totalCo2Saved.toFixed(2)} kg</div>}
+            {isLoading ? <Skeleton className="h-8 w-24" /> : (
+              isAdmin ? <div className="text-2xl font-bold">{totalCo2Saved.toFixed(2)} kg</div> : <div className="text-sm text-muted-foreground">Admin Only</div>
+            )}
             <p className="text-xs text-muted-foreground">Total impact by all users</p>
           </CardContent>
         </Card>
@@ -148,21 +168,25 @@ export default function AdminDashboardPage() {
             <CardDescription>Total CO₂ saved per activity type across all users.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              {isLoading ? <Skeleton className="h-full w-full" /> : (
-                <BarChart data={carbonSavingsByActivityData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="activity" angle={-45} textAnchor="end" height={80} />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="saved" name="CO₂ Saved (kg)" fill="hsl(var(--primary))" />
-                </BarChart>
-              )}
-            </ResponsiveContainer>
+            {isLoading ? <Skeleton className="h-full w-full" /> : (
+              !isAdmin ? renderNoPermissions() : (
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={carbonSavingsByActivityData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="activity" angle={-45} textAnchor="end" height={80} />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="saved" name="CO₂ Saved (kg)" fill="hsl(var(--primary))" />
+                  </BarChart>
+                </ResponsiveContainer>
+              )
+            )}
           </CardContent>
         </Card>
       </div>
     </div>
   )
 }
+
+    
