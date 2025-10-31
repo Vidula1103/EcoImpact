@@ -182,12 +182,15 @@ export default function HistoryPage() {
 
     const handleScanError = (errorMessage: any) => {
         const messageString = String(errorMessage);
-        if (!messageString.includes("No QR code found") && !messageString.includes("No barcode or QR code detected")) {
+        // This error is expected when no QR code is in the frame. We can safely ignore it to avoid spamming the console.
+        const isNotFound = messageString.includes("NotFoundException") || messageString.includes("No QR code found") || messageString.includes("No barcode or QR code detected");
+        
+        if (!isNotFound) {
             console.error(`QR Code scan error: ${messageString}`);
             toast({
                 variant: "destructive",
                 title: "Scan Error",
-                description: "An unexpected error occurred with the scanner. Please ensure camera permissions are enabled and try again.",
+                description: "An unexpected error occurred. Please ensure camera permissions are enabled and try again.",
                 duration: 5000,
             });
         }
@@ -356,3 +359,5 @@ export default function HistoryPage() {
 
     
 }
+
+    
