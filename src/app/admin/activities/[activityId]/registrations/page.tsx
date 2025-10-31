@@ -84,6 +84,11 @@ export default function ActivityRegistrationsPage() {
                         </Link>
                     </Button>
                     <h1 className="text-3xl font-bold font-headline mt-2">Registrations for: {activity?.name ?? '...'}</h1>
+                    {activity && (
+                         <p className="text-muted-foreground">
+                            Activity Date: {format(new Date(activity.date), 'PPP')}
+                         </p>
+                    )}
                     <p className="text-muted-foreground">View and manage users registered for this activity.</p>
                 </div>
             </div>

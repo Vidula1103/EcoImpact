@@ -1,3 +1,4 @@
+
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export type Activity = {
@@ -46,7 +47,7 @@ export const activities: Activity[] = [
     id: '2',
     name: 'Beach Cleaning Campaign',
     description: 'Help us clean up Juhu Beach and protect marine life. Gloves, bags, and refreshments will be available.',
-    date: '2024-08-22',
+    date: '2024-08-15',
     time: '08:00 AM - 11:00 AM',
     location: 'Juhu Beach, Mumbai',
     type: 'upcoming',
@@ -61,7 +62,7 @@ export const activities: Activity[] = [
     id: '3',
     name: 'Waste Segregation Workshop',
     description: 'An interactive workshop on how to segregate waste effectively at home and contribute to recycling efforts.',
-    date: '2024-09-05',
+    date: '2024-09-15',
     time: '03:00 PM - 05:00 PM',
     location: 'Community Hall, Bandra',
     type: 'upcoming',
@@ -76,7 +77,7 @@ export const activities: Activity[] = [
     id: '4',
     name: 'E-Waste Collection Day',
     description: 'Dispose of your old electronics responsibly. We are setting up collection points across the city.',
-    date: '2024-07-20',
+    date: '2024-07-15',
     time: '10:00 AM - 04:00 PM',
     location: 'Various Locations in Mumbai',
     type: 'past',
@@ -91,7 +92,7 @@ export const activities: Activity[] = [
     id: '5',
     name: 'Environmental Awareness Camp',
     description: 'A fun and educational camp for all ages focusing on climate change and sustainable living.',
-    date: '2024-07-10',
+    date: '2024-07-15',
     time: '11:00 AM - 03:00 PM',
     location: 'Sanjay Gandhi National Park, Mumbai',
     type: 'past',
