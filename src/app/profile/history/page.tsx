@@ -23,7 +23,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   Dialog,
@@ -140,8 +139,7 @@ export default function HistoryPage() {
             const querySnapshot = await getDocs(participationQuery);
     
             if (querySnapshot.empty) {
-                // Check if they already completed it to give a better message.
-                const completedQuery = query(
+                 const completedQuery = query(
                     collection(firestore, 'activityParticipations'),
                     where('userId', '==', user.uid),
                     where('activityId', '==', activityId),
@@ -154,14 +152,12 @@ export default function HistoryPage() {
                 throw new Error("No active registration found for this activity. Please register first.");
             }
     
-            // If we found a registration, update it to completed.
             const participationDoc = querySnapshot.docs[0];
             await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
                 status: 'completed',
-                participationDate: serverTimestamp(), // Update timestamp to completion time
+                participationDate: serverTimestamp(),
             });
     
-            // Add a record to the top-level attendance collection
             await addDoc(collection(firestore, 'attendance'), {
                 userId: user.uid,
                 activityId: activityId,
@@ -186,7 +182,6 @@ export default function HistoryPage() {
 
     const handleScanError = (errorMessage: any) => {
         const messageString = String(errorMessage);
-        // Ignore common "not found" errors to prevent console spam
         if (messageString.includes("NotFoundException") || messageString.includes("No QR code found") || messageString.includes("No barcode or QR code detected")) {
           return;
         }

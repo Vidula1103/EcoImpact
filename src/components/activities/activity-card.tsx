@@ -82,6 +82,7 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
         activityId: activity.id,
         activityName: activity.name,
         participationDate: serverTimestamp(),
+        status: 'registered',
       });
 
       toast({
