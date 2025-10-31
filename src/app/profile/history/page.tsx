@@ -180,15 +180,16 @@ export default function HistoryPage() {
     };
 
 
-    const handleScanError = (errorMessage: string) => {
-        // This callback is called for every frame that doesn't contain a QR code.
-        // We can choose to ignore these messages to avoid spamming the user.
-        if (!errorMessage.includes("No QR code found")) {
-            console.error(`QR Code scan error: ${errorMessage}`);
+    const handleScanError = (errorMessage: any) => {
+        // The error callback provides an object, not always a string.
+        // We will only log errors that are not the common "not found" message.
+        const messageString = String(errorMessage);
+        if (!messageString.includes("No QR code found") && !messageString.includes("No barcode or QR code detected")) {
+            console.error(`QR Code scan error: ${messageString}`);
             toast({
                 variant: "destructive",
                 title: "Scan Error",
-                description: "Could not detect a QR code. Please try again. Ensure the code is clear and well-lit.",
+                description: "An unexpected error occurred with the scanner. Please try again.",
                 duration: 5000,
             });
         }
@@ -352,4 +353,5 @@ export default function HistoryPage() {
         </AlertDialog>
       </>
     );
-}
+
+    
