@@ -9,6 +9,7 @@ import { useCollection } from "@/firebase/firestore/use-collection";
 import { doc, collection, query, where } from "firebase/firestore";
 import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { ActivityParticipation } from "@/lib/types";
 
 export default function ProfilePage() {
     const { user, isUserLoading } = useUser();
@@ -26,12 +27,17 @@ export default function ProfilePage() {
 
     const userCertificatesQuery = useMemoFirebase(() => {
         if (!user) return null;
-        return collection(firestore, `users/${user.uid}/certificates`);
+        // This query now correctly checks for completed activities to count certificates.
+        return query(
+            collection(firestore, 'activityParticipations'),
+            where('userId', '==', user.uid),
+            where('status', '==', 'completed')
+        );
     }, [user, firestore]);
 
     const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
-    const { data: activitiesData, isLoading: areActivitiesLoading } = useCollection(userActivityQuery);
-    const { data: certificatesData, isLoading: areCertificatesLoading } = useCollection(userCertificatesQuery);
+    const { data: activitiesData, isLoading: areActivitiesLoading } = useCollection<ActivityParticipation>(userActivityQuery);
+    const { data: certificatesData, isLoading: areCertificatesLoading } = useCollection<ActivityParticipation>(userCertificatesQuery);
 
     const isLoading = isUserLoading || isUserDataLoading || areActivitiesLoading || areCertificatesLoading;
 
