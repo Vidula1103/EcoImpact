@@ -36,7 +36,7 @@ export default function ActivitiesDatabase() {
 
     const activitiesQuery = useMemoFirebase(() => {
         if (!isAdmin) return null;
-        return collection(firestore, 'databases', 'activities');
+        return collection(firestore, 'admin_databases_activities');
     }, [firestore, isAdmin]);
 
     const { data: activities, isLoading: areActivitiesLoading } = useCollection<Activity>(activitiesQuery as any);
@@ -68,7 +68,18 @@ export default function ActivitiesDatabase() {
 
     return (
         <CardContent>
-            {!isAdmin && !isLoading ? renderNoPermissions() : (
+            {isLoading ? (
+                 <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
+                        <Skeleton className="h-10 w-full max-w-sm" />
+                        <Skeleton className="h-10 w-[180px]" />
+                        <Skeleton className="h-10 w-32 ml-auto" />
+                    </div>
+                     <Skeleton className="h-64 w-full" />
+                </div>
+            ) : !isAdmin ? (
+                renderNoPermissions()
+            ) : (
             <>
              <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
                 <Input
@@ -106,13 +117,7 @@ export default function ActivitiesDatabase() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                     {isLoading ? (
-                        Array.from({ length: 5 }).map((_, i) => (
-                            <TableRow key={i}>
-                                <TableCell colSpan={6}><Skeleton className="h-8 w-full" /></TableCell>
-                            </TableRow>
-                        ))
-                    ) : filteredActivities.length > 0 ? (
+                    {filteredActivities.length > 0 ? (
                         filteredActivities.map(activity => (
                             <TableRow key={activity.id}>
                                 <TableCell>{activity.name}</TableCell>

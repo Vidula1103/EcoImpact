@@ -233,10 +233,28 @@ service cloud.firestore {
     
     /**
      * @description Rules for the admin databases.
-     * @path /databases/{doc=**}
-     * @allow (read, write) Only admins can access the databases collection.
+     * @path /admin_databases_users/{userId}
+     * @allow (read, write) Only admins can access the admin user database.
      */
-    match /databases/{doc=**} {
+    match /admin_databases_users/{userId} {
+      allow read, write: if isAdmin();
+    }
+    
+    /**
+     * @description Rules for the admin databases.
+     * @path /admin_databases_volunteers/{volunteerId}
+     * @allow (read, write) Only admins can access the admin volunteer database.
+     */
+    match /admin_databases_volunteers/{volunteerId} {
+      allow read, write: if isAdmin();
+    }
+
+    /**
+     * @description Rules for the admin databases.
+     * @path /admin_databases_activities/{activityId}
+     * @allow (read, write) Only admins can access the admin activity database.
+     */
+    match /admin_databases_activities/{activityId} {
       allow read, write: if isAdmin();
     }
   }

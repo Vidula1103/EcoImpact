@@ -42,7 +42,7 @@ export default function VolunteersDatabase() {
 
     const volunteersQuery = useMemoFirebase(() => {
         if (!isAdmin) return null;
-        return collection(firestore, 'databases', 'volunteers');
+        return collection(firestore, 'admin_databases_volunteers');
     }, [firestore, isAdmin]);
     
     const { data: volunteers, isLoading: areVolunteersLoading } = useCollection<Volunteer>(volunteersQuery as any);
@@ -72,7 +72,18 @@ export default function VolunteersDatabase() {
 
     return (
         <CardContent>
-            {!isAdmin && !isLoading ? renderNoPermissions() : (
+             {isLoading ? (
+                <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
+                        <Skeleton className="h-10 w-full max-w-sm" />
+                        <Skeleton className="h-10 w-[180px]" />
+                        <Skeleton className="h-10 w-32 ml-auto" />
+                    </div>
+                     <Skeleton className="h-64 w-full" />
+                </div>
+            ) : !isAdmin ? (
+                renderNoPermissions()
+            ) : (
             <>
                 <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
                     <Input
@@ -112,13 +123,7 @@ export default function VolunteersDatabase() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {isLoading ? (
-                            Array.from({ length: 5 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell colSpan={8}><Skeleton className="h-8 w-full" /></TableCell>
-                                </TableRow>
-                            ))
-                        ) : filteredVolunteers.length > 0 ? (
+                        {filteredVolunteers.length > 0 ? (
                             filteredVolunteers.map(v => (
                                 <TableRow key={v.id}>
                                     <TableCell>{v.name}</TableCell>
