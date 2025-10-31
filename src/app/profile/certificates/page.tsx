@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Download, Award, FileText } from "lucide-react";
+import { Award, FileText } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,7 +54,7 @@ export default function CertificatesPage() {
                         const activity = activities.find(a => a.id === participation.activityId);
                         return (
                             <div key={participation.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border rounded-lg">
-                                <div className="flex items-center mb-2 sm:mb-0">
+                                <div className="flex items-center mb-4 sm:mb-0">
                                     <Award className="h-8 w-8 text-primary mr-4" />
                                     <div>
                                         <h3 className="font-semibold">{activity ? activity.name : 'Completed Activity'}</h3>

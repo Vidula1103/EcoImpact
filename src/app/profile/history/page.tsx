@@ -1,10 +1,9 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, deleteDoc } from "firebase/firestore";
+import { collection, query, where, doc, deleteDoc, getDocs, updateDoc } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -34,7 +33,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Trash2, User, Phone, FileText, QrCode } from "lucide-react";
+import { Trash2, User, Phone, FileText, QrCode, CheckCircle } from "lucide-react";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import QrScanner from "@/components/common/qr-scanner";
@@ -52,6 +51,8 @@ export default function HistoryPage() {
     const { toast } = useToast();
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
+    const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
+    const [completedActivity, setCompletedActivity] = useState<EnrichedParticipation | null>(null);
 
     // 1. Fetch user's participations
     const userParticipationQuery = useMemoFirebase(() => {
@@ -59,7 +60,7 @@ export default function HistoryPage() {
         return query(collection(firestore, 'activityParticipations'), where('userId', '==', user.uid));
     }, [user, firestore]);
 
-    const { data: participations, isLoading: areParticipationsLoading } = useCollection<ActivityParticipation>(userParticipationQuery);
+    const { data: participations, isLoading: areParticipationsLoading, forceRefetch } = useCollection<ActivityParticipation>(userParticipationQuery);
 
     const [enrichedParticipations, setEnrichedParticipations] = useState<EnrichedParticipation[]>([]);
     const [isActivityLoading, setIsActivityLoading] = useState(false);
@@ -107,14 +108,65 @@ export default function HistoryPage() {
         }
     }, [participations]);
 
-    const handleScanSuccess = (decodedText: string) => {
+    const handleScanSuccess = async (decodedText: string) => {
         setIsScannerOpen(false);
-        toast({
-            title: "QR Code Scanned!",
-            description: `Redirecting to attendance page...`,
-        });
-        router.push(decodedText);
+        toast({ title: "QR Code Scanned!", description: "Processing attendance..." });
+
+        if (!user || !firestore) {
+            toast({ variant: "destructive", title: "Error", description: "User or database not available." });
+            return;
+        }
+
+        try {
+            const url = new URL(decodedText);
+            const activityId = url.searchParams.get('activityId');
+
+            if (!activityId) {
+                throw new Error("Invalid QR code: activityId not found.");
+            }
+
+            // Find the participation document for this user and activity
+            const participationQuery = query(
+                collection(firestore, 'activityParticipations'),
+                where('userId', '==', user.uid),
+                where('activityId', '==', activityId),
+                where('status', '==', 'registered')
+            );
+
+            const querySnapshot = await getDocs(participationQuery);
+
+            if (querySnapshot.empty) {
+                throw new Error("No active registration found for this activity. You may have already completed it.");
+            }
+
+            // Update the found document
+            const participationDoc = querySnapshot.docs[0];
+            await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
+                status: 'completed'
+            });
+
+            // Set state to show success dialog
+            const activityDetails = staticActivities.find(a => a.id === activityId);
+            setCompletedActivity({
+                ...participationDoc.data() as ActivityParticipation,
+                id: participationDoc.id,
+                activityDetails,
+            });
+            setIsSuccessDialogOpen(true);
+
+            // Force the useCollection hook to refetch data to update the UI
+            forceRefetch();
+
+        } catch (error: any) {
+            console.error(`QR processing error: ${error.message}`);
+            toast({
+                variant: "destructive",
+                title: "Scan Error",
+                description: error.message || "Could not process the QR code. Please try again.",
+            });
+        }
     };
+
 
     const handleScanError = (errorMessage: string) => {
         console.error(`QR Code scan error: ${errorMessage}`);
@@ -128,6 +180,7 @@ export default function HistoryPage() {
     const isLoading = isUserLoading || areParticipationsLoading || isActivityLoading;
 
     return (
+        <>
         <Card>
             <CardHeader>
                 <CardTitle>Activity History</CardTitle>
@@ -238,7 +291,7 @@ export default function HistoryPage() {
              <CardFooter className="flex justify-end pt-4">
                 <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
                     <DialogTrigger asChild>
-                        <Button variant="outline">
+                        <Button>
                             <QrCode className="mr-2 h-4 w-4"/>
                             Scan Attendance QR
                         </Button>
@@ -247,7 +300,7 @@ export default function HistoryPage() {
                         <DialogHeader>
                             <DialogTitle>Scan Attendance QR</DialogTitle>
                             <DialogDescription>
-                                Point your camera at the QR code provided by the activity leader. The scanner will close automatically on success.
+                                Point your camera at the QR code provided by the activity leader.
                             </DialogDescription>
                         </DialogHeader>
                         <QrScanner 
@@ -258,5 +311,28 @@ export default function HistoryPage() {
                 </Dialog>
             </CardFooter>
         </Card>
+        
+        <AlertDialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <div className="flex justify-center">
+                    <CheckCircle className="h-16 w-16 text-green-500" />
+                </div>
+                <AlertDialogTitle className="text-center">Activity Completed!</AlertDialogTitle>
+                <AlertDialogDescription className="text-center">
+                    Congratulations on completing "{completedActivity?.activityDetails?.name}". You can now generate your certificate.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="sm:justify-center">
+                <AlertDialogCancel>Close</AlertDialogCancel>
+                <AlertDialogAction asChild>
+                    <Link href={`/profile/certificates/${completedActivity?.activityId}`}>
+                        Generate Certificate
+                    </Link>
+                </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+      </>
     );
 }
