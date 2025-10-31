@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -170,10 +171,12 @@ export default function HistoryPage() {
 
     const handleScanError = (errorMessage: string) => {
         console.error(`QR Code scan error: ${errorMessage}`);
+        // This toast provides more helpful feedback to the user
         toast({
             variant: "destructive",
             title: "Scan Error",
-            description: "Could not scan the QR code. Please try again.",
+            description: "Could not detect a QR code. Please try again. Ensure the code is clear, well-lit, and centered in the scanner.",
+            duration: 5000,
         });
     };
 

@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
+import { Html5QrcodeScanner, Html5QrcodeScanType } from 'html5-qrcode';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CameraOff } from 'lucide-react';
@@ -38,14 +38,17 @@ const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) =
   }, [toast]);
 
   useEffect(() => {
-    if (hasCameraPermission && scannerRef.current) {
+    if (hasCameraPermission && scannerRef.current && !scannerRef.current.hasChildNodes()) {
       const scanner = new Html5QrcodeScanner(
         scannerRef.current.id,
         {
           fps: 10,
-          qrbox: { width: 250, height: 250 },
+          qrbox: { width: 300, height: 300 }, // Increased size
           rememberLastUsedCamera: true,
-          supportedScanTypes: [], // Use all supported scan types
+          supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+          videoConstraints: {
+            facingMode: 'environment',
+          },
         },
         false // verbose
       );
