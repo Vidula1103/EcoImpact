@@ -52,6 +52,8 @@ export default function HistoryPage() {
     const { toast } = useToast();
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
+    const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
+    const [completedActivityName, setCompletedActivityName] = useState('');
 
     const userParticipationQuery = useMemoFirebase(() => {
         if (!user) return null;
@@ -171,7 +173,8 @@ export default function HistoryPage() {
             await batch.commit();
     
             forceRefetch();
-            router.push(`/attend?activityName=${encodeURIComponent(activityDetails.name)}`);
+            setCompletedActivityName(activityDetails.name);
+            setIsSuccessDialogOpen(true);
     
         } catch (error: any) {
             toast({
@@ -342,6 +345,25 @@ export default function HistoryPage() {
                 </Dialog>
             </CardFooter>
         </Card>
+         <AlertDialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <div className="flex justify-center mb-4">
+                        <CheckCircle className="h-16 w-16 text-green-500" />
+                    </div>
+                    <AlertDialogTitle className="text-center">Activity Completed!</AlertDialogTitle>
+                    <AlertDialogDescription className="text-center">
+                        Congratulations on completing "{completedActivityName}". Your participation has been recorded.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="sm:justify-center">
+                    <AlertDialogCancel onClick={() => setIsSuccessDialogOpen(false)}>Close</AlertDialogCancel>
+                    <AlertDialogAction asChild>
+                       <Link href="/profile/certificates">Generate Certificate</Link>
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
       </>
     );
 }
