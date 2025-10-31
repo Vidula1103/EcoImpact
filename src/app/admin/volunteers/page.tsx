@@ -1,15 +1,14 @@
-
 'use client';
 
 import * as React from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, collectionGroup } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -21,7 +20,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from "@/firebase/error-emitter";
@@ -64,13 +62,27 @@ const signupDataByMonth: { month: string; data: VolunteerSignup[] }[] = [
 export default function AdminVolunteersPage() {
     const firestore = useFirestore();
     const { toast } = useToast();
+    const { user, isUserLoading } = useUser();
+
+    const adminRoleDocRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'roles_admin', user.uid);
+    }, [user, firestore]);
+    
+    const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleDocRef);
+    const isAdmin = useMemo(() => !!adminRole, [adminRole]);
     
     const volunteersQuery = useMemoFirebase(() => collection(firestore, 'volunteers'), [firestore]);
-    const { data: volunteers, isLoading } = useCollection<Volunteer>(volunteersQuery);
+    const { data: volunteers, isLoading: areVolunteersLoading } = useCollection<Volunteer>(volunteersQuery);
 
-    const volunteerSignupsQuery = useMemoFirebase(() => collectionGroup(firestore, 'volunteer_signups'), [firestore]);
-    const { data: liveSignups, isLoading: signupsLoading } = useCollection<VolunteerSignup>(volunteerSignupsQuery);
+    const volunteerSignupsQuery = useMemoFirebase(() => {
+        if (!isAdmin) return null;
+        return collectionGroup(firestore, 'volunteer_signups')
+    }, [isAdmin, firestore]);
 
+    const { data: liveSignups, isLoading: signupsLoading } = useCollection<VolunteerSignup>(volunteerSignupsQuery as any);
+
+    const isLoading = isUserLoading || isAdminRoleLoading || areVolunteersLoading;
 
     const handleDelete = (volunteerId: string) => {
         if (!firestore) return;
@@ -237,10 +249,8 @@ export default function AdminVolunteersPage() {
             </CardContent>
         </Card>
 
-        <VolunteerAnalytics allSignups={allVolunteerSignups} liveSignups={liveSignups || []} isLoading={signupsLoading} />
+        <VolunteerAnalytics allSignups={allVolunteerSignups} liveSignups={liveSignups || []} isLoading={signupsLoading || isAdminRoleLoading} />
       </div>
     </div>
   );
 }
-
-    
