@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, addDoc } from "firebase/firestore";
+import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, addDoc, serverTimestamp } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -24,7 +24,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   Dialog,
@@ -53,7 +52,6 @@ export default function HistoryPage() {
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
 
-    // 1. Fetch user's participations
     const userParticipationQuery = useMemoFirebase(() => {
         if (!user) return null;
         return query(collection(firestore, 'activityParticipations'), where('userId', '==', user.uid));
@@ -86,7 +84,6 @@ export default function HistoryPage() {
     };
 
 
-    // 2. Fetch details for each participated activity
     useEffect(() => {
         if (participations) {
             const fetchActivityDetails = async () => {
@@ -131,7 +128,6 @@ export default function HistoryPage() {
                  throw new Error("Activity not found for this QR code.");
             }
 
-            // Find the participation document for this user and activity
             const participationQuery = query(
                 collection(firestore, 'activityParticipations'),
                 where('userId', '==', user.uid),
@@ -155,14 +151,12 @@ export default function HistoryPage() {
                 throw new Error("No active registration found for this activity.");
             }
 
-            // Update the participation doc
             const participationDoc = querySnapshot.docs[0];
             await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
                 status: 'completed',
-                participationDate: new Date(),
+                participationDate: serverTimestamp(),
             });
 
-            // Record attendance
             await addDoc(collection(firestore, 'attendance'), {
                 userId: user.uid,
                 activityId: activityId,
@@ -171,10 +165,7 @@ export default function HistoryPage() {
                 status: 'completed',
             });
 
-            // Force the useCollection hook to refetch data to update the UI
             forceRefetch();
-
-            // Redirect to success page
             router.push(`/attend?activityName=${encodeURIComponent(activityDetails.name)}`);
 
 
