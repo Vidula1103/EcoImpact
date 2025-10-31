@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -61,12 +62,11 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
   };
   
   const handleRegister = async (values: z.infer<typeof registrationSchema>) => {
-    // Redundant check, but good for safety
-    if (!user) {
+    if (!user || !firestore) {
       toast({
         variant: 'destructive',
-        title: 'Not Logged In',
-        description: 'You must be logged in to join an activity.',
+        title: 'Error',
+        description: 'User or database not available.',
       });
       return;
     }

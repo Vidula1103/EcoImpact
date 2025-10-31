@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -139,7 +140,7 @@ export default function HistoryPage() {
             const querySnapshot = await getDocs(participationQuery);
     
             if (querySnapshot.empty) {
-                 const completedQuery = query(
+                const completedQuery = query(
                     collection(firestore, 'activityParticipations'),
                     where('userId', '==', user.uid),
                     where('activityId', '==', activityId),
@@ -345,7 +346,7 @@ export default function HistoryPage() {
                 <AlertDialogFooter className="sm:justify-center">
                     <AlertDialogCancel>Close</AlertDialogCancel>
                     <AlertDialogAction asChild>
-                        <Link href="/profile/certificates">Go to My Certificates</Link>
+                        <Link href={`/profile/certificates/${completedActivity?.id}`}>Go to My Certificate</Link>
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
