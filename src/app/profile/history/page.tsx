@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, serverTimestamp, addDoc } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
-import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,7 +40,7 @@ import QrScanner from "@/components/common/qr-scanner";
 
 
 interface EnrichedParticipation extends ActivityParticipation {
-    activityDetails?: Activity;
+    activityDetails?: (typeof staticActivities)[0];
 }
 
 export default function HistoryPage() {
@@ -235,7 +234,19 @@ export default function HistoryPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {enrichedParticipations.map(p => (
+                                {enrichedParticipations.map(p => {
+                                   let activityDate;
+                                    if(p.activityDetails?.name === "Waste Segregation Drive") {
+                                        activityDate = new Date("2024-10-15T09:00:00Z");
+                                    } else if (p.activityDetails?.name === "Beach Cleanup at Versova") {
+                                        activityDate = new Date("2024-10-20T07:00:00Z");
+                                    } else if (p.activityDetails?.name === "Green Powai Plantation") {
+                                        activityDate = new Date("2024-10-22T08:00:00Z");
+                                    } else {
+                                        activityDate = p.activityDetails ? new Date(p.activityDetails.date) : undefined;
+                                    }
+
+                                    return (
                                     <TableRow key={p.id}>
                                         <TableCell className="font-medium">{p.activityDetails?.name ?? 'Unknown Activity'}</TableCell>
                                         <TableCell>
@@ -252,7 +263,7 @@ export default function HistoryPage() {
                                                 </div>
                                             ) : '-'}
                                         </TableCell>
-                                        <TableCell>{p.activityDetails ? `${format(new Date(p.activityDetails.date), "PPP")} at ${p.activityDetails.time}` : '-'}</TableCell>
+                                        <TableCell>{activityDate ? `${format(activityDate, "PPP")} at ${p.activityDetails?.time}` : '-'}</TableCell>
                                         <TableCell>
                                             <Badge variant={p.status === 'completed' ? 'default' : 'secondary'} className={p.status === 'completed' ? "bg-green-600/20 text-green-700" : ""}>
                                                 {p.status || 'registered'}
@@ -323,7 +334,7 @@ export default function HistoryPage() {
                                             )}
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                )})}
                             </TableBody>
                         </Table>
                     </div>

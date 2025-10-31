@@ -26,7 +26,7 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold text-secondary-foreground">Contact Us</h3>
             <div className="mt-4 space-y-2 text-sm text-secondary-foreground/80">
-              <p>123 Green Way, Eco City, 54321</p>
+              <p>123 Green Way, Bandra West, Mumbai, Maharashtra 400050</p>
               <p>Email: <a href="mailto:contact@ecoimpact.org" className="hover:text-secondary-foreground">contact@ecoimpact.org</a></p>
             </div>
           </div>
