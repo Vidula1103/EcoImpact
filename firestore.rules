@@ -21,6 +21,7 @@
  *   limited to authenticated users.
  * - /roles_admin/{userId}: Used to grant admin privileges. If a document exists
  *   for a user in this collection, they are considered an admin.
+ * - /volunteer_signups/{month}/{volunteerId}: Stores detailed volunteer signup records for analytics.
  *
  * Key Security Decisions:
  * - Users can only access their own data under their respective /users/{userId} path.
@@ -217,5 +218,18 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if isAdmin() && resource != null;
     }
+    
+    /**
+     * @description Rules for the /volunteer_signups collection group.
+     * @path /{path=**}/volunteer_signups/{signupId}
+     * @allow (list, get) An admin can list and get all volunteer signup documents for analytics.
+     * @deny (list, get) Non-admin users cannot list or get all volunteer signups.
+     * @principle Allows admins to perform collection group queries needed for the analytics dashboard.
+     */
+    match /{path=**}/volunteer_signups/{signupId} {
+        allow list, get: if isAdmin();
+    }
   }
 }
+
+    

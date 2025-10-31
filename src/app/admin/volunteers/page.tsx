@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from "react";
-import { useState, useEffect, useMemo } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, doc, deleteDoc } from "firebase/firestore";
+import { collection, doc, deleteDoc, collectionGroup } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
@@ -26,9 +26,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { allVolunteerSignups, july2025Signups, august2025Signups, september2025Signups, october2025Signups } from "@/lib/mock-volunteer-signups";
-import { Separator } from "@/components/ui/separator";
+import VolunteerAnalytics from "@/components/admin/volunteer-analytics";
 
 type Volunteer = {
     id: string;
@@ -51,13 +50,14 @@ type VolunteerSignup = {
     areasOfInterest: string;
     joinDate: string;
     status: 'Active' | 'Pending';
+    co2Consumption: number;
 };
 
-const signupDataByMonth = [
-    { month: "July 2025", data: july2025Signups },
-    { month: "August 2025", data: august2025Signups },
-    { month: "September 2025", data: september2025Signups },
+const signupDataByMonth: { month: string; data: VolunteerSignup[] }[] = [
     { month: "October 2025", data: october2025Signups },
+    { month: "September 2025", data: september2025Signups },
+    { month: "August 2025", data: august2025Signups },
+    { month: "July 2025", data: july2025Signups },
 ];
 
 
@@ -68,28 +68,8 @@ export default function AdminVolunteersPage() {
     const volunteersQuery = useMemoFirebase(() => collection(firestore, 'volunteers'), [firestore]);
     const { data: volunteers, isLoading } = useCollection<Volunteer>(volunteersQuery);
 
-    const [lastUpdated, setLastUpdated] = useState(new Date());
-
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setLastUpdated(new Date());
-        }, 60000); // Update every minute
-        return () => clearInterval(timer);
-    }, []);
-
-    const chartData = useMemo(() => {
-        const counts = allVolunteerSignups.reduce((acc, signup) => {
-            const month = new Date(signup.joinDate).toLocaleString('default', { month: 'long', year: 'numeric' });
-            acc[month] = (acc[month] || 0) + 1;
-            return acc;
-        }, {} as Record<string, number>);
-
-        const monthOrder = ["July 2025", "August 2025", "September 2025", "October 2025"];
-        return monthOrder.map(month => ({
-            month: month.split(' ')[0],
-            signups: counts[month] || 0,
-        }));
-    }, []);
+    const volunteerSignupsQuery = useMemoFirebase(() => collectionGroup(firestore, 'volunteer_signups'), [firestore]);
+    const { data: liveSignups, isLoading: signupsLoading } = useCollection<VolunteerSignup>(volunteerSignupsQuery);
 
 
     const handleDelete = (volunteerId: string) => {
@@ -162,7 +142,7 @@ export default function AdminVolunteersPage() {
                         <TableCell>{volunteer.email}</TableCell>
                         <TableCell>{volunteer.phone}</TableCell>
                         <TableCell>{volunteer.city}</TableCell>
-                        <TableCell>{volunteer.joinedDate ? new Date(volunteer.joinedDate.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
+                        <TableCell>{volunteer.joinedDate ? new Date((volunteer.joinedDate as any).seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                         <TableCell className="text-right">
                             <AlertDialog>
                                 <DropdownMenu>
@@ -217,8 +197,8 @@ export default function AdminVolunteersPage() {
         <h2 className="text-2xl font-bold font-headline">Volunteer Statistics and Database</h2>
         <Card>
             <CardHeader>
-                <CardTitle>Volunteer Signup Database</CardTitle>
-                <CardDescription>Detailed records of volunteer signups from the last four months.</CardDescription>
+                <CardTitle>Volunteer Signup Database (July–October 2025)</CardTitle>
+                <CardDescription>Detailed records of volunteer signups with CO₂ consumption analysis.</CardDescription>
             </CardHeader>
             <CardContent>
                  <Table>
@@ -226,18 +206,17 @@ export default function AdminVolunteersPage() {
                         <TableRow>
                             <TableHead>Full Name</TableHead>
                             <TableHead>Email</TableHead>
-                            <TableHead>Phone Number</TableHead>
                             <TableHead>City</TableHead>
                             <TableHead>Areas of Interest</TableHead>
                             <TableHead>Join Date</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead>CO₂ Consumption (kg)</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {signupDataByMonth.slice().reverse().map(({ month, data }) => (
+                        {signupDataByMonth.map(({ month, data }) => (
                             <React.Fragment key={month}>
                                 <TableRow>
-                                    <TableCell colSpan={7} className="py-2 px-2 bg-secondary font-semibold text-secondary-foreground">
+                                    <TableCell colSpan={6} className="py-2 px-2 bg-secondary font-semibold text-secondary-foreground">
                                         {month}
                                     </TableCell>
                                 </TableRow>
@@ -245,11 +224,10 @@ export default function AdminVolunteersPage() {
                                     <TableRow key={signup.email}>
                                         <TableCell>{signup.fullName}</TableCell>
                                         <TableCell>{signup.email}</TableCell>
-                                        <TableCell>{signup.phoneNumber}</TableCell>
                                         <TableCell>{signup.city}</TableCell>
                                         <TableCell>{signup.areasOfInterest}</TableCell>
                                         <TableCell>{signup.joinDate}</TableCell>
-                                        <TableCell>{signup.status}</TableCell>
+                                        <TableCell>{signup.co2Consumption.toFixed(1)}</TableCell>
                                     </TableRow>
                                 ))}
                             </React.Fragment>
@@ -259,32 +237,10 @@ export default function AdminVolunteersPage() {
             </CardContent>
         </Card>
 
-        <Card>
-            <CardHeader>
-                <CardTitle>Volunteer Signups (Last 4 Months)</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                 <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="month" />
-                        <YAxis allowDecimals={false} />
-                        <Tooltip />
-                        <Legend />
-                        <Bar dataKey="signups" name="Signups" fill="hsl(var(--primary))" />
-                    </BarChart>
-                </ResponsiveContainer>
-                <p className="text-xs text-muted-foreground text-center">
-                    Last Updated: {lastUpdated.toLocaleString()}
-                </p>
-            </CardContent>
-        </Card>
+        <VolunteerAnalytics allSignups={allVolunteerSignups} liveSignups={liveSignups || []} isLoading={signupsLoading} />
       </div>
-
     </div>
   );
 }
-
-    
 
     
