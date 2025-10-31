@@ -129,6 +129,10 @@ service cloud.firestore {
         allow get, list: if isAdmin();
         allow create, update, delete: if isAdmin();
     }
+    
+    match /{path=**}/volunteer_signups/{volunteerId} {
+      allow list, get: if isAdmin();
+    }
 
 
     /**
