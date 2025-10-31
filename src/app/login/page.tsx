@@ -80,16 +80,6 @@ export default function LoginPage() {
           carbonFootprintSaved: 0,
       }, { merge: true });
 
-      // Also create or merge a record in the admin database
-      const adminUserRef = doc(firestore, "admin_databases_users", user.uid);
-      await setDoc(adminUserRef, {
-        id: user.uid,
-        name: user.displayName,
-        email: user.email,
-        joinDate: serverTimestamp(),
-        role: 'user',
-      }, { merge: true });
-
       toast({
         title: "Login Successful",
         description: `Welcome, ${user.displayName}!`,

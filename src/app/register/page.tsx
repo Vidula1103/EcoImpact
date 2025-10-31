@@ -66,17 +66,6 @@ export default function RegisterPage() {
         profilePicture: user.photoURL || `https://picsum.photos/seed/${values.name}/200/200`,
         carbonFootprintSaved: 0,
       });
-      
-      // Also create a record in the admin database
-      const adminUserRef = doc(firestore, "admin_databases_users", user.uid);
-      await setDoc(adminUserRef, {
-        id: user.uid,
-        name: values.name,
-        email: values.email,
-        joinDate: serverTimestamp(),
-        role: 'user',
-      });
-
 
       toast({
         title: "Registration Successful",
@@ -108,17 +97,6 @@ export default function RegisterPage() {
         profilePicture: user.photoURL,
         carbonFootprintSaved: 0,
       }, { merge: true });
-
-      // Also create or merge a record in the admin database
-      const adminUserRef = doc(firestore, "admin_databases_users", user.uid);
-      await setDoc(adminUserRef, {
-        id: user.uid,
-        name: user.displayName,
-        email: user.email,
-        joinDate: serverTimestamp(),
-        role: 'user',
-      }, { merge: true });
-
 
       toast({
         title: "Sign Up Successful",

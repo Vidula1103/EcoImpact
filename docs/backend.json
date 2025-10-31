@@ -299,27 +299,6 @@
         "co2Consumption": { "type": "number", "description": "Estimated CO2 consumption for the activity in kg." }
       },
       "required": ["fullName", "email", "phoneNumber", "city", "areasOfInterest", "joinDate", "status", "co2Consumption"]
-    },
-     "Database": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Database",
-      "type": "object",
-      "description": "Represents a generic database record for admin panel display.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "email": { "type": "string", "format": "email" },
-        "phone": { "type": "string" },
-        "city": { "type": "string" },
-        "joinDate": { "type": "string", "format": "date-time" },
-        "role": { "type": "string", "enum": ["user", "volunteer", "admin"] },
-        "totalActivities": { "type": "number" },
-        "carbonContribution": { "type": "number" },
-        "description": { "type": "string" },
-        "location": { "type": "string" },
-        "leader": { "type": "string" },
-        "participants": { "type": "array", "items": { "type": "string" } }
-      }
     }
   },
   "auth": {
@@ -477,35 +456,8 @@
             { "name": "volunteerId", "description": "The unique ID for the volunteer signup record." }
           ]
         }
-      },
-       {
-        "path": "/admin_databases_users/{userId}",
-        "definition": {
-          "entityName": "Database",
-          "schema": { "$ref": "#/backend/entities/Database" },
-          "description": "Admin database for managing all users.",
-          "params": [{ "name": "userId", "description": "Unique user ID." }]
-        }
-      },
-      {
-        "path": "/admin_databases_volunteers/{volunteerId}",
-        "definition": {
-          "entityName": "Database",
-          "schema": { "$ref": "#/backend/entities/Database" },
-          "description": "Admin database for managing all volunteers.",
-          "params": [{ "name": "volunteerId", "description": "Unique volunteer ID." }]
-        }
-      },
-      {
-        "path": "/admin_databases_activities/{activityId}",
-        "definition": {
-          "entityName": "Database",
-          "schema": { "$ref": "#/backend/entities/Database" },
-          "description": "Admin database for managing all activities.",
-          "params": [{ "name": "activityId", "description": "Unique activity ID." }]
-        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (queries are not filters), and provide clarity for security rules. It follows the principle of denormalization, segregates data based on access needs, and uses consistent access modeling.\n\n**Authorization Independence:**\n* User specific data is located under `/users/{userId}` path.\n* Activity documents will include the `eventLeaderId`, avoiding the need to fetch the event leader's information from a separate document during rule evaluation.\n* The `ActivityParticipation` is a linking table between `User` and `Activity`. Access control is handled at this level based on the user's authentication status. Additional information can be denormalized inside the `ActivityParticipation` if needed (e.g. the role of a user in the activity, a timestamp).\n* The new `attendance` collection stores records of completed participation.\n* Global roles are managed through existence checks on the `/roles_admin/{uid}` collection.\n* The `volunteer_signups` collection is added for analytics, partitioned by month for efficient querying over time. It includes a `co2Consumption` field for detailed analysis.\n* The new `/admin_databases_*` collections are added for the admin panel to provide a centralized location for managing core application data, using valid collection path names."
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (queries are not filters), and provide clarity for security rules. It follows the principle of denormalization, segregates data based on access needs, and uses consistent access modeling.\n\n**Authorization Independence:**\n* User specific data is located under `/users/{userId}` path.\n* Activity documents will include the `eventLeaderId`, avoiding the need to fetch the event leader's information from a separate document during rule evaluation.\n* The `ActivityParticipation` is a linking table between `User` and `Activity`. Access control is handled at this level based on the user's authentication status. Additional information can be denormalized inside the `ActivityParticipation` if needed (e.g. the role of a user in the activity, a timestamp).\n* The new `attendance` collection stores records of completed participation.\n* Global roles are managed through existence checks on the `/roles_admin/{uid}` collection.\n* The `volunteer_signups` collection is added for analytics, partitioned by month for efficient querying over time. It includes a `co2Consumption` field for detailed analysis."
   }
 }
