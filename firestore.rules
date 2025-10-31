@@ -11,6 +11,8 @@
  *   authorization checks.
  * - /volunteers/{volunteerId}: Stores volunteer information, publicly readable,
  *   write access restricted to authenticated users.
+ * - /volunteer_signups/{monthId}/{volunteerId}: Analytics data for volunteer signups,
+ *   readable only by admins.
  * - /users/{userId}/footprints/{footprintId}: Stores user's footprint data, only
  *   accessible to the respective user.
  * - /users/{userId}/certificates/{certificateId}: Stores user's certificates, only
@@ -115,6 +117,19 @@ service cloud.firestore {
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
     }
+
+    /**
+     * @description Rules for the /volunteer_signups/{monthId}/{volunteerId} collection.
+     * @path /volunteer_signups/{monthId}/{volunteerId}
+     * @allow (list) Only admins can list volunteer signup data.
+     * @deny (list) Non-admin user attempts to list volunteer signup data.
+     * @principle Restricts read access to admins for analytics purposes.
+     */
+    match /volunteer_signups/{monthId}/{volunteerId} {
+        allow get, list: if isAdmin();
+        allow create, update, delete: if isAdmin();
+    }
+
 
     /**
      * @description Rules for the /users/{userId}/footprints/{footprintId} collection.

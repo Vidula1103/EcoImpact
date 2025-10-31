@@ -23,14 +23,14 @@ export default function VolunteerSignupsChart() {
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  const volunteersQuery = useMemoFirebase(
-    () => (firestore ? query(collectionGroup(firestore, 'volunteers')) : null),
+  const signupsQuery = useMemoFirebase(
+    () => (firestore ? query(collectionGroup(firestore, 'volunteer_signups')) : null),
     [firestore]
   );
-  const { data: volunteers } = useCollection<VolunteerSignup>(volunteersQuery);
+  const { data: signups } = useCollection<VolunteerSignup>(signupsQuery);
 
   useEffect(() => {
-    if (volunteers) {
+    if (signups) {
       setIsLoading(true);
       const now = new Date();
       const threeMonthsAgo = new Date();
@@ -46,10 +46,10 @@ export default function VolunteerSignupsChart() {
         counts.set(monthKey, 0);
       }
 
-      volunteers
+      signups
         .filter(v => v.joinDate)
-        .forEach(volunteer => {
-          const joinDate = new Date(volunteer.joinDate.seconds * 1000);
+        .forEach(signup => {
+          const joinDate = new Date(signup.joinDate.seconds * 1000);
           if (joinDate >= threeMonthsAgo) {
             const monthKey = `${joinDate.getFullYear()}-${joinDate.getMonth()}`;
             counts.set(monthKey, (counts.get(monthKey) || 0) + 1);
@@ -72,7 +72,7 @@ export default function VolunteerSignupsChart() {
 
 
       // Manually add some data for the last 3 months as requested
-      const currentMonth = now.getMonth();
+      const currentMonth = new Date('2025-10-01').getMonth();
       const monthData = [
           {month: monthNames[currentMonth - 2], signups: 7},
           {month: monthNames[currentMonth - 1], signups: 9},
@@ -83,7 +83,7 @@ export default function VolunteerSignupsChart() {
       setLastUpdated(new Date());
       setIsLoading(false);
     } else if(firestore) { // If firestore is ready but no volunteers yet
-        const now = new Date();
+        const now = new Date('2025-10-01');
         const currentMonth = now.getMonth();
         const monthData = [
           {month: monthNames[currentMonth - 2], signups: 7},
@@ -94,7 +94,7 @@ export default function VolunteerSignupsChart() {
       setChartData(monthData);
       setIsLoading(false);
     }
-  }, [volunteers, firestore]);
+  }, [signups, firestore]);
 
   if (isLoading) {
     return (
