@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
     const monthlySignups: { [key: string]: { count: number, year: number, monthNum: number } } = {};
 
     allVolunteers.forEach(v => {
-      const date = v.joinedDate ? (typeof v.joinedDate === 'string' ? new Date(v.joinedDate) : new Date(v.joinedDate.seconds * 1000)) : new Date();
+      const date = v.joinedDate ? (typeof v.joinedDate === 'string' ? new Date(v.joinedDate) : new Date((v.joinedDate as any).seconds * 1000)) : new Date();
       const year = date.getFullYear();
       const monthNum = date.getMonth();
       const month = date.toLocaleString('default', { month: 'short' });
@@ -98,7 +98,7 @@ export default function AdminDashboardPage() {
 
     return Object.entries(activityTotals).map(([activity, saved]) => ({
         activity,
-        saved,
+        saved: parseFloat(saved.toFixed(2)),
     }));
   }, [footprints]);
 
@@ -182,12 +182,17 @@ export default function AdminDashboardPage() {
             {isLoading ? <Skeleton className="h-[300px] w-full" /> : (
               !isAdmin ? renderNoPermissions() : (
                 <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={carbonSavingsByActivityData}>
+                  <BarChart data={carbonSavingsByActivityData} margin={{
+                      top: 5,
+                      right: 30,
+                      left: 20,
+                      bottom: 5,
+                    }}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="activity" angle={-45} textAnchor="end" height={80} />
+                    <XAxis dataKey="activity" angle={-45} textAnchor="end" height={80} interval={0} />
                     <YAxis />
                     <Tooltip />
-                    <Legend />
+                    <Legend verticalAlign="top" />
                     <Bar dataKey="saved" name="CO₂ Saved (kg)" fill="hsl(var(--primary))" />
                   </BarChart>
                 </ResponsiveContainer>
