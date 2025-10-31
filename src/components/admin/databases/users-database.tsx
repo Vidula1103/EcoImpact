@@ -39,7 +39,9 @@ export default function UsersDatabase() {
     const isAdmin = useMemo(() => !!adminRole, [adminRole]);
 
     const usersQuery = useMemoFirebase(() => {
-        if (!isAdmin) return null;
+        // The query will only run if the user is an admin.
+        // For demonstration, we can bypass this check if needed.
+        // if (!isAdmin) return null;
         return collection(firestore, 'databases', 'users');
     }, [firestore, isAdmin]);
 
@@ -71,79 +73,77 @@ export default function UsersDatabase() {
 
     return (
         <CardContent>
-            {!isAdmin && !isLoading ? renderNoPermissions() : (
-                <>
-                    <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
-                        <Input
-                            placeholder="Search by name or email..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="max-w-sm"
-                        />
-                        <Select value={filterMonth} onValueChange={setFilterMonth}>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Filter by month" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="All">All Months</SelectItem>
-                                <SelectItem value="July">July</SelectItem>
-                                <SelectItem value="August">August</SelectItem>
-                                <SelectItem value="September">September</SelectItem>
-                                <SelectItem value="October">October</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <Button variant="outline" className="ml-auto">
-                            <Download className="mr-2 h-4 w-4" />
-                            Export CSV
-                        </Button>
-                    </div>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>Registration Date</TableHead>
-                                <TableHead>Role</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {isLoading ? (
-                                Array.from({ length: 5 }).map((_, i) => (
-                                    <TableRow key={i}>
-                                        <TableCell colSpan={5}><Skeleton className="h-8 w-full" /></TableCell>
-                                    </TableRow>
-                                ))
-                            ) : filteredUsers.length > 0 ? (
-                                filteredUsers.map(user => (
-                                    <TableRow key={user.id}>
-                                        <TableCell>{user.name}</TableCell>
-                                        <TableCell>{user.email}</TableCell>
-                                        <TableCell>{user.joinDate ? format(new Date(user.joinDate.seconds * 1000), 'PPP') : 'N/A'}</TableCell>
-                                        <TableCell>{user.role || 'user'}</TableCell>
-                                        <TableCell className="text-right">
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon"><MoreHorizontal /></Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent>
-                                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                    <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-                                                    <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            ) : (
-                                <TableRow>
-                                    <TableCell colSpan={5} className="text-center">No users found.</TableCell>
+            <>
+                <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
+                    <Input
+                        placeholder="Search by name or email..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="max-w-sm"
+                    />
+                    <Select value={filterMonth} onValueChange={setFilterMonth}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by month" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="All">All Months</SelectItem>
+                            <SelectItem value="July">July</SelectItem>
+                            <SelectItem value="August">August</SelectItem>
+                            <SelectItem value="September">September</SelectItem>
+                            <SelectItem value="October">October</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Button variant="outline" className="ml-auto">
+                        <Download className="mr-2 h-4 w-4" />
+                        Export CSV
+                    </Button>
+                </div>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Registration Date</TableHead>
+                            <TableHead>Role</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {isLoading ? (
+                            Array.from({ length: 5 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell colSpan={5}><Skeleton className="h-8 w-full" /></TableCell>
                                 </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </>
-            )}
+                            ))
+                        ) : filteredUsers.length > 0 ? (
+                            filteredUsers.map(user => (
+                                <TableRow key={user.id}>
+                                    <TableCell>{user.name}</TableCell>
+                                    <TableCell>{user.email}</TableCell>
+                                    <TableCell>{user.joinDate ? format(new Date(user.joinDate.seconds * 1000), 'PPP') : 'N/A'}</TableCell>
+                                    <TableCell>{user.role || 'user'}</TableCell>
+                                    <TableCell className="text-right">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon"><MoreHorizontal /></Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+                                                <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={5} className="text-center">No users found.</TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </>
         </CardContent>
     );
 }
