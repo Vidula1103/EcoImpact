@@ -110,37 +110,38 @@ export default function HistoryPage() {
     const handleScanSuccess = async (decodedText: string) => {
         setIsScannerOpen(false);
         toast({ title: "QR Code Scanned!", description: "Processing attendance..." });
-
+    
         if (!user || !firestore) {
             toast({ variant: "destructive", title: "Error", description: "User or database not available." });
             return;
         }
-
+    
         try {
             const url = new URL(decodedText);
             const activityId = url.searchParams.get('activityId');
-            const leaderId = url.search_params.get('leaderId');
-
+            const leaderId = url.searchParams.get('leaderId');
+    
             if (!activityId) {
                 throw new Error("Invalid QR code: activityId not found.");
             }
-
+    
             const activityDetails = staticActivities.find(a => a.id === activityId);
             if (!activityDetails) {
                  throw new Error("Activity not found for this QR code.");
             }
-
+    
             const participationQuery = query(
                 collection(firestore, 'activityParticipations'),
                 where('userId', '==', user.uid),
                 where('activityId', '==', activityId),
                 where('status', '==', 'registered')
             );
-
+    
             const querySnapshot = await getDocs(participationQuery);
-
+    
             if (querySnapshot.empty) {
-                 const completedQuery = query(
+                // Check if they already completed it to give a better message.
+                const completedQuery = query(
                     collection(firestore, 'activityParticipations'),
                     where('userId', '==', user.uid),
                     where('activityId', '==', activityId),
@@ -152,13 +153,15 @@ export default function HistoryPage() {
                 }
                 throw new Error("No active registration found for this activity. Please register first.");
             }
-
+    
+            // If we found a registration, update it to completed.
             const participationDoc = querySnapshot.docs[0];
             await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
                 status: 'completed',
                 participationDate: serverTimestamp(), // Update timestamp to completion time
             });
-
+    
+            // Add a record to the top-level attendance collection
             await addDoc(collection(firestore, 'attendance'), {
                 userId: user.uid,
                 activityId: activityId,
@@ -166,11 +169,11 @@ export default function HistoryPage() {
                 timestamp: serverTimestamp(),
                 status: 'completed',
             });
-
+    
             forceRefetch();
             setCompletedActivity({ id: activityId, name: activityDetails.name });
             setIsSuccessAlertOpen(true);
-
+    
         } catch (error: any) {
             toast({
                 variant: "destructive",
@@ -183,8 +186,8 @@ export default function HistoryPage() {
 
     const handleScanError = (errorMessage: any) => {
         const messageString = String(errorMessage);
+        // Ignore common "not found" errors to prevent console spam
         if (messageString.includes("NotFoundException") || messageString.includes("No QR code found") || messageString.includes("No barcode or QR code detected")) {
-          // This is a frequent, non-critical error when no QR code is in view. We can ignore it to prevent console spam.
           return;
         }
 
