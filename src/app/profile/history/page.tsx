@@ -167,9 +167,9 @@ export default function HistoryPage() {
                                             {p.status === 'registered' ? (
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                                          <Trash2 className="h-4 w-4" />
-                                                          <span className="sr-only">Cancel Registration</span>
+                                                        <Button variant="destructive" size="sm">
+                                                          <Trash2 className="mr-2 h-4 w-4" />
+                                                          Cancel Registration
                                                         </Button>
                                                     </AlertDialogTrigger>
                                                     <AlertDialogContent>
