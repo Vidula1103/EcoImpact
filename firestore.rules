@@ -230,5 +230,14 @@ service cloud.firestore {
     match /{path=**}/volunteer_signups/{signupId} {
         allow list, get: if isAdmin();
     }
+    
+    /**
+     * @description Rules for the admin databases.
+     * @path /databases/{doc=**}
+     * @allow (read, write) Only admins can access the databases collection.
+     */
+    match /databases/{doc=**} {
+      allow read, write: if isAdmin();
+    }
   }
 }

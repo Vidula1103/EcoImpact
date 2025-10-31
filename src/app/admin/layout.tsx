@@ -17,7 +17,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import Logo from "@/components/layout/logo"
-import { BarChart, ListTodo, Users, Home } from "lucide-react"
+import { BarChart, ListTodo, Users, Home, Database } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import UserNav from "@/components/layout/user-nav"
 import { useEffect, useState } from "react"
@@ -26,6 +26,7 @@ const adminNavItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: BarChart },
   { href: "/admin/activities", label: "Activities", icon: ListTodo },
   { href: "/admin/volunteers", label: "Volunteers", icon: Users },
+  { href: "/admin/databases", label: "Databases", icon: Database },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
