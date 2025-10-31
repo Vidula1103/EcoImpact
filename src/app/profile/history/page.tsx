@@ -181,15 +181,13 @@ export default function HistoryPage() {
 
 
     const handleScanError = (errorMessage: any) => {
-        // The error callback provides an object, not always a string.
-        // We will only log errors that are not the common "not found" message.
         const messageString = String(errorMessage);
         if (!messageString.includes("No QR code found") && !messageString.includes("No barcode or QR code detected")) {
             console.error(`QR Code scan error: ${messageString}`);
             toast({
                 variant: "destructive",
                 title: "Scan Error",
-                description: "An unexpected error occurred with the scanner. Please try again.",
+                description: "An unexpected error occurred with the scanner. Please ensure camera permissions are enabled and try again.",
                 duration: 5000,
             });
         }
@@ -321,10 +319,12 @@ export default function HistoryPage() {
                                 Point your camera at the QR code provided by the activity leader.
                             </DialogDescription>
                         </DialogHeader>
-                        <QrScanner 
-                            onScanSuccess={handleScanSuccess}
-                            onScanFailure={handleScanError}
-                        />
+                        {isScannerOpen && (
+                          <QrScanner 
+                              onScanSuccess={handleScanSuccess}
+                              onScanFailure={handleScanError}
+                          />
+                        )}
                     </DialogContent>
                 </Dialog>
             </CardFooter>
@@ -355,3 +355,4 @@ export default function HistoryPage() {
     );
 
     
+}
