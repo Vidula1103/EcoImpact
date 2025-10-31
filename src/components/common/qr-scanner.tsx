@@ -1,44 +1,48 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
-import type { QrCodeSuccessCallback, QrCodeErrorCallback } from 'html5-qrcode';
+import type { QrCodeSuccessCallback, QrCodeErrorCallback, Html5QrcodeResult } from 'html5-qrcode';
 
 interface QrScannerProps {
-  onScanSuccess: QrCodeSuccessCallback;
+  onScanSuccess: (decodedText: string, result: Html5QrcodeResult) => void;
   onScanFailure: QrCodeErrorCallback;
 }
 
 const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) => {
-  useEffect(() => {
-    // The regionId 'qr-scanner-region' must match the div id below
-    const scanner = new Html5QrcodeScanner(
-      'qr-scanner-region',
-      {
-        fps: 10,
-        qrbox: {
-          width: 250,
-          height: 250,
-        },
-        rememberLastUsedCamera: true,
-        // This is the key change: it tells the scanner what to support.
-        // By only specifying camera, it skips the file option.
-        supportedScanTypes: [0], // 0 corresponds to SCAN_TYPE_CAMERA
-      },
-      /* verbose= */ false
-    );
+  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
-    scanner.render(onScanSuccess, onScanFailure);
+  useEffect(() => {
+    // Ensure this runs only once on mount
+    if (!scannerRef.current) {
+      const scanner = new Html5QrcodeScanner(
+        'qr-scanner-region',
+        {
+          fps: 10,
+          qrbox: {
+            width: 250,
+            height: 250,
+          },
+          rememberLastUsedCamera: true,
+          supportedScanTypes: [0], // 0 corresponds to SCAN_TYPE_CAMERA
+        },
+        /* verbose= */ false
+      );
+
+      scanner.render(onScanSuccess, onScanFailure);
+      scannerRef.current = scanner;
+    }
 
     // Cleanup function to stop the scanner when the component unmounts
     return () => {
+      if (scannerRef.current) {
         // Using a try-catch block to handle potential errors on cleanup,
         // for example, if the scanner element is already gone.
-        try {
-            scanner.clear();
-        } catch (error) {
-            // console.error("Failed to clear html5QrcodeScanner.", error);
-        }
+        scannerRef.current.clear().catch((error) => {
+          // console.error("Failed to clear html5QrcodeScanner.", error);
+        });
+        scannerRef.current = null;
+      }
     };
   }, [onScanSuccess, onScanFailure]);
 
