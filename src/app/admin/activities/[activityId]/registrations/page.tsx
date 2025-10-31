@@ -4,7 +4,7 @@
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, DocumentData } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -17,6 +17,7 @@ import { activities } from '@/lib/data';
 import { format, getMonth } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import type { ActivityParticipation } from '@/lib/types';
+import { mockRegistrations } from '@/lib/mock-registrations';
 
 
 export default function ActivityRegistrationsPage() {
@@ -32,25 +33,37 @@ export default function ActivityRegistrationsPage() {
         return query(collection(firestore, 'activityParticipations'), where('activityId', '==', activityId));
     }, [firestore, activityId]);
 
-    const { data: registrations, isLoading } = useCollection<ActivityParticipation>(registrationsQuery);
+    const { data: liveRegistrations, isLoading } = useCollection<ActivityParticipation>(registrationsQuery);
+
+    const combinedRegistrations = useMemo(() => {
+        const allRegistrations = [...(liveRegistrations || [])];
+        const liveRegEmails = new Set(allRegistrations.map(r => r.userEmail));
+        
+        const mockRegsForActivity = mockRegistrations.filter(
+            reg => reg.activityId === activityId && !liveRegEmails.has(reg.userEmail)
+        );
+
+        return [...allRegistrations, ...mockRegsForActivity];
+    }, [liveRegistrations, activityId]);
 
     const filteredRegistrations = useMemo(() => {
-        if (!registrations) return [];
-        if (filterMonth === 'all') return registrations;
+        if (!combinedRegistrations) return [];
+        if (filterMonth === 'all') return combinedRegistrations;
         
         const monthIndex = parseInt(filterMonth);
-        return registrations.filter(reg => {
+        return combinedRegistrations.filter(reg => {
             if (!reg.participationDate) return false;
-            const regDate = new Date(reg.participationDate.seconds * 1000);
+            const regDate = typeof reg.participationDate === 'string' ? new Date(reg.participationDate) : new Date(reg.participationDate.seconds * 1000);
             return getMonth(regDate) === monthIndex;
         });
-    }, [registrations, filterMonth]);
+    }, [combinedRegistrations, filterMonth]);
     
     const monthOptions = useMemo(() => {
         const months = new Set<number>();
-        registrations?.forEach(reg => {
+        combinedRegistrations?.forEach(reg => {
             if(reg.participationDate) {
-                months.add(getMonth(new Date(reg.participationDate.seconds * 1000)));
+                const regDate = typeof reg.participationDate === 'string' ? new Date(reg.participationDate) : new Date(reg.participationDate.seconds * 1000);
+                months.add(getMonth(regDate));
             }
         });
         const sortedMonths = Array.from(months).sort((a,b) => a - b);
@@ -58,7 +71,7 @@ export default function ActivityRegistrationsPage() {
             value: monthIndex.toString(),
             label: format(new Date(2000, monthIndex, 1), 'MMMM')
         }))
-    }, [registrations])
+    }, [combinedRegistrations]);
 
     return (
         <div className="space-y-6">
@@ -128,7 +141,7 @@ export default function ActivityRegistrationsPage() {
                                         <TableCell>{reg.userEmail}</TableCell>
                                         <TableCell>{reg.userContact ?? 'N/A'}</TableCell>
                                         <TableCell>
-                                            {reg.participationDate ? format(new Date(reg.participationDate.seconds * 1000), 'PPP') : 'N/A'}
+                                            {reg.participationDate ? format(typeof reg.participationDate === 'string' ? new Date(reg.participationDate) : new Date(reg.participationDate.seconds * 1000), 'PPP') : 'N/A'}
                                         </TableCell>
                                         <TableCell>
                                              <Badge variant={reg.status === 'completed' ? 'default' : 'secondary'} className={reg.status === 'completed' ? "bg-green-600/20 text-green-700" : ""}>
