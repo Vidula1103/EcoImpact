@@ -173,15 +173,15 @@ service cloud.firestore {
      * @path /activityParticipations/{activityParticipationId}
      * @allow (get, list) Authenticated users can read activity participation data.
      * @allow (create) Authenticated users can create activity participation data. The userId in the request must match the authenticated user's ID.
-     * @allow (update) Only admins can update activity participation data.
+     * @allow (update) Only the user or an admin can update activity participation data.
      * @allow (delete) Only admins can delete activity participation data.
      * @deny (create) User attempts to create activity participation data with a userId that doesn't match their auth ID.
-     * @principle Enforces that a user can only create activity participation records for themselves.  Admins can update/delete.
+     * @principle Enforces that a user can only create or update activity participation records for themselves. Admins can manage all records.
      */
     match /activityParticipations/{activityParticipationId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAdmin() && resource != null;
+      allow update: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
       allow delete: if isAdmin() && resource != null;
     }
 

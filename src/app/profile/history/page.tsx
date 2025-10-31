@@ -1,9 +1,10 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, deleteDoc, getDocs, writeBatch, serverTimestamp } from "firebase/firestore";
+import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, serverTimestamp, addDoc } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -151,24 +152,20 @@ export default function HistoryPage() {
                 return;
             }
 
-            const batch = writeBatch(firestore);
-            
-            batch.update(participationDoc.ref, {
+            // Perform writes sequentially instead of in a batch
+            await updateDoc(participationDoc.ref, {
                 status: 'completed',
-                scannedData: decodedText, // Save the full QR data
+                scannedData: decodedText,
                 participationDate: serverTimestamp(),
             });
-    
-            const attendanceColRef = collection(firestore, 'attendance');
-            batch.set(doc(attendanceColRef), {
+
+            await addDoc(collection(firestore, 'attendance'), {
                 userId: user.uid,
                 activityId: activityId,
                 leaderId: leaderId,
                 timestamp: serverTimestamp(),
                 status: 'completed',
             });
-    
-            await batch.commit();
     
             forceRefetch();
             setCompletedActivityName(activityDetails.name);
