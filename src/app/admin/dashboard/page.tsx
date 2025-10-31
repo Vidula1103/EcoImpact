@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { Leaf, Users, ShieldCheck, ListTodo } from "lucide-react"
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
-import { collection, doc } from "firebase/firestore";
+import { collection, doc, collectionGroup } from "firebase/firestore";
 import type { Volunteer } from "@/lib/data";
 import { activities } from "@/lib/data";
 import { useMemo } from "react";
@@ -39,11 +39,12 @@ export default function AdminDashboardPage() {
   
   // Conditionally create queries only if the user is an admin
   const usersQuery = useMemoFirebase(() => isAdmin ? collection(firestore, 'users') : null, [firestore, isAdmin]);
-  const footprintsQuery = useMemoFirebase(() => isAdmin ? collection(firestore, 'footprints') : null, [firestore, isAdmin]);
+  const footprintsQuery = useMemoFirebase(() => isAdmin ? collectionGroup(firestore, 'footprints') : null, [firestore, isAdmin]);
+
 
   const { data: volunteers, isLoading: volunteersLoading } = useCollection<Volunteer>(volunteersQuery);
   const { data: users, isLoading: usersLoading } = useCollection<UserProfile>(usersQuery);
-  const { data: footprints, isLoading: footprintsLoading } = useCollection<Footprint>(footprintsQuery);
+  const { data: footprints, isLoading: footprintsLoading } = useCollection<Footprint>(footprintsQuery as any);
   
   const upcomingActivitiesCount = useMemo(() => {
     return activities.filter(a => a.type === 'upcoming').length;
@@ -56,7 +57,7 @@ export default function AdminDashboardPage() {
 
     volunteers.forEach(v => {
       // Handle both string and timestamp formats for joinedDate
-      const date = typeof v.joinedDate === 'string' ? new Date(v.joinedDate) : new Date((v.joinedDate as any).seconds * 1000);
+      const date = typeof (v as any).joinedDate === 'string' ? new Date((v as any).joinedDate) : new Date((v as any).joinedDate.seconds * 1000);
       const month = date.toLocaleString('default', { month: 'short' });
       monthlySignups[month] = (monthlySignups[month] || 0) + 1;
     });
@@ -70,9 +71,9 @@ export default function AdminDashboardPage() {
   }, [volunteers]);
 
   const totalCo2Saved = useMemo(() => {
-    if (!users) return 0;
-    return users.reduce((acc, user) => acc + (user.carbonFootprintSaved || 0), 0);
-  }, [users]);
+    if (!footprints) return 0;
+    return footprints.reduce((acc, fp) => acc + (fp.calculatedCo2Reduction || 0), 0);
+  }, [footprints]);
   
   const carbonSavingsByActivityData = useMemo(() => {
     if (!footprints) return [];
@@ -168,7 +169,7 @@ export default function AdminDashboardPage() {
             <CardDescription>Total CO₂ saved per activity type across all users.</CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-full w-full" /> : (
+            {isLoading ? <Skeleton className="h-[300px] w-full" /> : (
               !isAdmin ? renderNoPermissions() : (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={carbonSavingsByActivityData}>
@@ -188,5 +189,3 @@ export default function AdminDashboardPage() {
     </div>
   )
 }
-
-    

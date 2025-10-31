@@ -135,6 +135,17 @@ service cloud.firestore {
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
+    
+    /**
+     * @description Rules for the footprints collection group.
+     * @path /{path=**}/footprints/{footprintId}
+     * @allow (list) An admin can list all footprint documents across all users for analytics.
+     * @deny (list) Non-admin users cannot list all footprints.
+     * @principle Allows admins to perform collection group queries needed for the dashboard.
+     */
+    match /{path=**}/footprints/{footprintId} {
+      allow list: if isAdmin();
+    }
 
     /**
      * @description Rules for the /users/{userId}/certificates/{certificateId} collection.
