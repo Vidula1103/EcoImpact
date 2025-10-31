@@ -208,8 +208,8 @@ export const september2025Signups = [
 
 export const october2025Signups = [
   {
-    fullName: 'Vidula Patil',
-    email: 'vidula.patil@gmail.com',
+    fullName: 'Vidula Pore',
+    email: 'vidula.pore@gmail.com',
     phoneNumber: '9812345670',
     city: 'Thane',
     areasOfInterest: 'Beach Cleaning',
