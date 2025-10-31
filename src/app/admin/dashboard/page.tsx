@@ -11,6 +11,7 @@ import type { Volunteer } from "@/lib/data";
 import { activities } from "@/lib/data";
 import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { mockVolunteers } from "@/lib/mock-volunteers";
 
 interface UserProfile {
     id: string;
@@ -40,7 +41,7 @@ export default function AdminDashboardPage() {
   const footprintsQuery = useMemoFirebase(() => isAdmin ? collectionGroup(firestore, 'footprints') : null, [firestore, isAdmin]);
 
 
-  const { data: volunteers, isLoading: volunteersLoading } = useCollection<Volunteer>(volunteersQuery);
+  const { data: liveVolunteers, isLoading: volunteersLoading } = useCollection<Volunteer>(volunteersQuery);
   const { data: footprints, isLoading: footprintsLoading } = useCollection<Footprint>(footprintsQuery as any);
   
   const upcomingActivitiesCount = useMemo(() => {
@@ -48,23 +49,35 @@ export default function AdminDashboardPage() {
   }, []);
 
   const { totalVolunteers, volunteerSignupsData } = useMemo(() => {
-    if (!volunteers) return { totalVolunteers: 0, volunteerSignupsData: [] };
+    const allVolunteers = [...(liveVolunteers || []), ...mockVolunteers];
+    if (allVolunteers.length === 0) return { totalVolunteers: 0, volunteerSignupsData: [] };
     
-    const monthlySignups: { [key: string]: number } = {};
+    const monthlySignups: { [key: string]: { count: number, year: number, monthNum: number } } = {};
 
-    volunteers.forEach(v => {
-      const date = v.joinedDate ? new Date(v.joinedDate.seconds * 1000) : new Date();
+    allVolunteers.forEach(v => {
+      const date = v.joinedDate ? (typeof v.joinedDate === 'string' ? new Date(v.joinedDate) : new Date(v.joinedDate.seconds * 1000)) : new Date();
+      const year = date.getFullYear();
+      const monthNum = date.getMonth();
       const month = date.toLocaleString('default', { month: 'short' });
-      monthlySignups[month] = (monthlySignups[month] || 0) + 1;
+      const key = `${year}-${month}`;
+
+      if (!monthlySignups[key]) {
+        monthlySignups[key] = { count: 0, year, monthNum };
+      }
+      monthlySignups[key].count++;
     });
 
-    const chartData = Object.keys(monthlySignups).map(month => ({
-      month,
-      signups: monthlySignups[month],
+    const chartData = Object.entries(monthlySignups).map(([key, value]) => ({
+      month: key.split('-')[1],
+      signups: value.count,
+      year: value.year,
+      monthNum: value.monthNum,
     }));
+    
+    chartData.sort((a,b) => (a.year * 100 + a.monthNum) - (b.year * 100 + b.monthNum));
 
-    return { totalVolunteers: volunteers.length, volunteerSignupsData: chartData };
-  }, [volunteers]);
+    return { totalVolunteers: allVolunteers.length, volunteerSignupsData: chartData };
+  }, [liveVolunteers]);
 
   const totalCo2Saved = useMemo(() => {
     if (!footprints) return 0;
@@ -75,10 +88,11 @@ export default function AdminDashboardPage() {
     if (!footprints) return [];
 
     const activityTotals = footprints.reduce((acc, curr) => {
-        if (!acc[curr.activityType]) {
-            acc[curr.activityType] = 0;
+        const activityType = curr.activityType || 'Uncategorized';
+        if (!acc[activityType]) {
+            acc[activityType] = 0;
         }
-        acc[curr.activityType] += curr.calculatedCo2Reduction;
+        acc[activityType] += curr.calculatedCo2Reduction;
         return acc;
     }, {} as Record<string, number>);
 
@@ -147,14 +161,14 @@ export default function AdminDashboardPage() {
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               {isLoading ? <Skeleton className="h-full w-full" /> : (
-                <LineChart data={volunteerSignupsData}>
+                <BarChart data={volunteerSignupsData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
                   <Legend />
-                  <Line type="monotone" dataKey="signups" name="Signups" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
-                </LineChart>
+                  <Bar dataKey="signups" name="Signups" fill="hsl(var(--primary))" />
+                </BarChart>
               )}
             </ResponsiveContainer>
           </CardContent>
