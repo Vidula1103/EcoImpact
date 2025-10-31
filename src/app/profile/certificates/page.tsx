@@ -16,9 +16,9 @@ export default function CertificatesPage() {
     const firestore = useFirestore();
 
     const completedParticipationQuery = useMemoFirebase(() => {
-        if (!user) return null;
+        if (!user || !firestore) return null;
         return query(
-          collection(firestore, 'activityParticipations'), 
+          collection(firestore, 'activityParticipations'),
           where('userId', '==', user.uid),
           where('status', '==', 'completed')
         );
