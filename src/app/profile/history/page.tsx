@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -130,7 +129,6 @@ export default function HistoryPage() {
                  throw new Error("Activity not found for this QR code.");
             }
     
-            // Check for any existing participation for this activity by the user
             const participationQuery = query(
                 collection(firestore, 'activityParticipations'),
                 where('userId', '==', user.uid),
@@ -146,19 +144,21 @@ export default function HistoryPage() {
             const participationData = participationDoc.data();
 
             if (participationData.status === 'completed') {
-                throw new Error("You have already completed this activity.");
+                 toast({
+                    variant: "default",
+                    title: "Already Completed",
+                    description: "You have already marked your attendance for this activity.",
+                });
+                return;
             }
 
-            // If we found a 'registered' participation, proceed to update it.
             const batch = writeBatch(firestore);
             
-            // 1. Mark the registration as completed
             batch.update(participationDoc.ref, {
                 status: 'completed',
                 participationDate: serverTimestamp(),
             });
     
-            // 2. Add a record to the main attendance collection
             const attendanceColRef = collection(firestore, 'attendance');
             batch.set(doc(attendanceColRef), {
                 userId: user.uid,
@@ -168,7 +168,6 @@ export default function HistoryPage() {
                 status: 'completed',
             });
     
-            // Commit the batch
             await batch.commit();
     
             forceRefetch();
@@ -185,19 +184,15 @@ export default function HistoryPage() {
     };
     
     const handleScanError = (errorMessage: any) => {
-        // Convert error to string to be safe
         const messageString = String(errorMessage);
-        
-        // Ignore common "not found" errors which happen during active scanning
         if (
             messageString.includes("NotFoundException") ||
             messageString.includes("No QR code found") || 
             messageString.includes("No barcode or QR code detected")
         ) {
-          return; // Suppress these expected errors
+          return;
         }
 
-        // Log and show a toast for any other unexpected errors
         console.error(`QR Code scan error: ${messageString}`);
         toast({
             variant: "destructive",
@@ -365,5 +360,3 @@ export default function HistoryPage() {
       </>
     );
 }
-
-    
