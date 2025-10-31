@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, deleteDoc, getDocs, updateDoc } from "firebase/firestore";
+import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, addDoc } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -158,7 +158,8 @@ export default function HistoryPage() {
             // Update the participation doc
             const participationDoc = querySnapshot.docs[0];
             await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
-                status: 'completed'
+                status: 'completed',
+                participationDate: new Date(),
             });
 
             // Record attendance
@@ -178,7 +179,6 @@ export default function HistoryPage() {
 
 
         } catch (error: any) {
-            console.error(`QR processing error: ${error.message}`);
             toast({
                 variant: "destructive",
                 title: "Scan Error",
@@ -190,7 +190,6 @@ export default function HistoryPage() {
 
     const handleScanError = (errorMessage: any) => {
         const messageString = String(errorMessage);
-        // This error is expected when no QR code is in the frame. We can safely ignore it to avoid spamming the console.
         const isNotFound = messageString.includes("NotFoundException") || messageString.includes("No QR code found") || messageString.includes("No barcode or QR code detected");
         
         if (!isNotFound) {
