@@ -130,35 +130,29 @@ export default function HistoryPage() {
                  throw new Error("Activity not found for this QR code.");
             }
     
-            // Use a batch to perform multiple writes atomically
-            const batch = writeBatch(firestore);
-    
-            // 1. Find the existing registration to update it
+            // Check for any existing participation for this activity by the user
             const participationQuery = query(
                 collection(firestore, 'activityParticipations'),
                 where('userId', '==', user.uid),
-                where('activityId', '==', activityId),
-                where('status', '==', 'registered')
+                where('activityId', '==', activityId)
             );
             const querySnapshot = await getDocs(participationQuery);
-    
+
             if (querySnapshot.empty) {
-                // If no registration, check if already completed
-                 const completedQuery = query(
-                    collection(firestore, 'activityParticipations'),
-                    where('userId', '==', user.uid),
-                    where('activityId', '==', activityId),
-                    where('status', '==', 'completed')
-                );
-                const completedSnapshot = await getDocs(completedQuery);
-                if (!completedSnapshot.empty) {
-                     throw new Error("You have already completed this activity.");
-                }
                 throw new Error("No active registration found for this activity. Please register first.");
             }
-            
-            // Mark the registration as completed
+
             const participationDoc = querySnapshot.docs[0];
+            const participationData = participationDoc.data();
+
+            if (participationData.status === 'completed') {
+                throw new Error("You have already completed this activity.");
+            }
+
+            // If we found a 'registered' participation, proceed to update it.
+            const batch = writeBatch(firestore);
+            
+            // 1. Mark the registration as completed
             batch.update(participationDoc.ref, {
                 status: 'completed',
                 participationDate: serverTimestamp(),
@@ -371,3 +365,5 @@ export default function HistoryPage() {
       </>
     );
 }
+
+    
