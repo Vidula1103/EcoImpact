@@ -8,7 +8,9 @@ import Logo from '@/components/layout/logo';
 import { Button } from '@/components/ui/button';
 import { Download, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 export default function CertificatePage() {
     const { user } = useUser();
@@ -16,6 +18,8 @@ export default function CertificatePage() {
     const activityId = params.activityId as string;
     const router = useRouter();
     const [carbonContribution, setCarbonContribution] = useState('0.00');
+    const [isLoading, setIsLoading] = useState(false);
+    const certificateRef = useRef<HTMLDivElement>(null);
 
     const activity = activities.find(a => a.id === activityId);
     
@@ -24,6 +28,29 @@ export default function CertificatePage() {
         setCarbonContribution((Math.random() * 20 + 5).toFixed(2));
     }, []);
 
+    const handleDownload = () => {
+        if (certificateRef.current) {
+            setIsLoading(true);
+            html2canvas(certificateRef.current, {
+                scale: 2, // Increase resolution for better quality
+                useCORS: true,
+                backgroundColor: null, 
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'px',
+                    format: [canvas.width, canvas.height]
+                });
+                pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+                pdf.save(`EcoImpact-Certificate-${activity?.name.replace(/ /g, '-')}.pdf`);
+                setIsLoading(false);
+            }).catch(err => {
+                console.error("Error generating PDF:", err);
+                setIsLoading(false);
+            });
+        }
+    };
 
     if (!activity || !user) {
         return (
@@ -32,59 +59,20 @@ export default function CertificatePage() {
             </div>
         );
     }
-    
-    const handlePrint = () => {
-        window.print();
-    };
-
 
     return (
       <>
-        <div id="print-controls" className="fixed bottom-4 right-4 z-50 flex gap-2">
+        <div id="download-controls" className="fixed bottom-4 right-4 z-50 flex gap-2">
             <Button variant="outline" onClick={() => router.back()}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Certificates
             </Button>
-            <Button onClick={handlePrint}>
+            <Button onClick={handleDownload} disabled={isLoading}>
                 <Download className="mr-2 h-4 w-4" />
-                Download / Print
+                {isLoading ? 'Downloading...' : 'Download as PDF'}
             </Button>
         </div>
-        <div id="certificate-container" className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-8 border-primary">
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap');
-                
-                @media print {
-                    body * {
-                        visibility: hidden;
-                    }
-                    #print-controls {
-                        display: none;
-                    }
-                    #certificate-container, #certificate-container * {
-                        visibility: visible;
-                    }
-                    #certificate-container {
-                        position: absolute;
-                        left: 0;
-                        top: 0;
-                        width: 100%;
-                        height: 100%;
-                        margin: 0;
-                        padding: 2rem;
-                        border: none;
-                        box-shadow: none;
-                    }
-                    body { 
-                        -webkit-print-color-adjust: exact; 
-                        print-color-adjust: exact; 
-                    }
-                    @page {
-                        size: landscape;
-                        margin: 0;
-                    }
-                }
-            `}</style>
+        <div ref={certificateRef} id="certificate-container" className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-8 border-primary">
             <div className="w-full h-full border-2 border-accent-foreground relative flex flex-col justify-between p-8">
                 {/* Decorative corners */}
                 <div className="absolute top-0 left-0 w-20 h-20 border-t-4 border-l-4 border-primary"></div>
