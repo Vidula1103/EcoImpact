@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Html5QrcodeScanner, Html5QrcodeScanType } from 'html5-qrcode';
+import { Html5QrcodeScanner, Html5QrcodeScanType, type Html5Qrcode } from 'html5-qrcode';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CameraOff } from 'lucide-react';
@@ -14,6 +14,8 @@ interface QrScannerProps {
 
 const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) => {
   const scannerRef = useRef<HTMLDivElement>(null);
+  // Use a ref to hold the scanner instance to prevent it from being recreated on re-renders
+  const scannerInstanceRef = useRef<Html5Qrcode | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const { toast } = useToast();
 
@@ -21,7 +23,7 @@ const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) =
     const getCameraPermission = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        stream.getTracks().forEach(track => track.stop()); // Stop the stream immediately, Html5Qrcode will request it again
+        stream.getTracks().forEach(track => track.stop()); // Stop stream, scanner will request it
         setHasCameraPermission(true);
       } catch (error) {
         console.error('Error accessing camera:', error);
@@ -38,34 +40,34 @@ const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) =
   }, [toast]);
 
   useEffect(() => {
-    if (hasCameraPermission && scannerRef.current && !scannerRef.current.hasChildNodes()) {
-      const scanner = new Html5QrcodeScanner(
-        scannerRef.current.id,
-        {
-          fps: 10,
-          qrbox: { width: 300, height: 300 }, // Increased size
-          rememberLastUsedCamera: true,
-          supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
-          videoConstraints: {
-            facingMode: 'environment',
-          },
-        },
-        false // verbose
-      );
+    if (hasCameraPermission && scannerRef.current) {
+        const scanner = new Html5QrcodeScanner(
+            scannerRef.current.id,
+            {
+                fps: 10,
+                qrbox: { width: 250, height: 250 },
+                rememberLastUsedCamera: true,
+                supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+                videoConstraints: {
+                    facingMode: 'environment',
+                },
+            },
+            false // verbose
+        );
 
-      scanner.render(onScanSuccess, onScanFailure);
+        scanner.render(onScanSuccess, onScanFailure);
 
-      // Cleanup function to stop the scanner
-      return () => {
-        if (scannerRef.current && scanner.getState() !== 1 /* NOT_STARTED */) {
-            scanner.clear().catch(error => {
-                console.error("Failed to clear html5-qrcode-scanner. ", error);
-            });
-        }
-      };
+        return () => {
+            // Check if scanner and its clear method exist before calling
+            if (scanner && typeof scanner.clear === 'function') {
+                scanner.clear().catch(error => {
+                    console.error("Failed to clear html5-qrcode-scanner.", error);
+                });
+            }
+        };
     }
   }, [hasCameraPermission, onScanSuccess, onScanFailure]);
-  
+
   if (hasCameraPermission === false) {
     return (
         <Alert variant="destructive">
@@ -78,7 +80,6 @@ const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) =
     );
   }
 
-  // A div with a specific ID for the scanner to attach to
   return <div id="qr-code-full-region" ref={scannerRef} className="w-full"></div>;
 };
 
