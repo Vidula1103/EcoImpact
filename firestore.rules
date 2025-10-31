@@ -1,3 +1,4 @@
+
 /**
  * @file Firebase Security Rules for EcoImpact Platform
  * @description This ruleset enforces a user-ownership model for private data,
@@ -113,7 +114,7 @@ service cloud.firestore {
      */
     match /volunteers/{volunteerId} {
       allow get, list: if true;
-      allow create: if isAdmin();
+      allow create: if true;
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
     }
@@ -231,5 +232,3 @@ service cloud.firestore {
     }
   }
 }
-
-    

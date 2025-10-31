@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -103,7 +104,7 @@ export default function VolunteerAnalytics({ allSignups, liveSignups, isLoading,
   return (
     <Card>
       <CardHeader>
-        <CardTitle>CO₂ Consumption Analysis by Volunteer Activities</CardTitle>
+        <CardTitle>CO₂ Consumption Analysis by Volunteer Activities (July–October 2025)</CardTitle>
         <CardDescription>
             {isAdmin ? "Live data from 'volunteer_signups' collection group, combined with mock data." : "Displaying mock data only. Admin access required for live analytics."}
         </CardDescription>

@@ -1,3 +1,11 @@
+
+// Formulas:
+// Tree Plantation → 2.1 + (random * 0.8)
+// Beach Cleaning → 3.0 + (random * 1.5)
+// Waste Management → 2.7 + (random * 1.3)
+// E-Waste Drives → 2.5 + (random * 1.2)
+// Awareness Camps → 1.8 + (random * 0.7)
+
 export const co2Averages = {
     "Tree Plantation": 2.5,
     "Beach Cleaning": 3.4,
@@ -15,7 +23,7 @@ export const july2025Signups = [
     areasOfInterest: 'Tree Plantation',
     joinDate: '2025-07-06',
     status: 'Active' as const,
-    co2Consumption: 2.4,
+    co2Consumption: 2.1 + (Math.random() * 0.8),
   },
   {
     fullName: 'Priya Mehta',
@@ -25,7 +33,7 @@ export const july2025Signups = [
     areasOfInterest: 'Beach Cleaning',
     joinDate: '2025-07-11',
     status: 'Active' as const,
-    co2Consumption: 3.2,
+    co2Consumption: 3.0 + (Math.random() * 1.5),
   },
   {
     fullName: 'Rohan Patil',
@@ -35,7 +43,7 @@ export const july2025Signups = [
     areasOfInterest: 'E-Waste Drives',
     joinDate: '2025-07-16',
     status: 'Active' as const,
-    co2Consumption: 2.8,
+    co2Consumption: 2.5 + (Math.random() * 1.2),
   },
   {
     fullName: 'Neha Deshmukh',
@@ -45,7 +53,7 @@ export const july2025Signups = [
     areasOfInterest: 'Waste Management',
     joinDate: '2025-07-21',
     status: 'Active' as const,
-    co2Consumption: 3.5,
+    co2Consumption: 2.7 + (Math.random() * 1.3),
   },
   {
     fullName: 'Karan Joshi',
@@ -55,7 +63,7 @@ export const july2025Signups = [
     areasOfInterest: 'Awareness Camps',
     joinDate: '2025-07-28',
     status: 'Active' as const,
-    co2Consumption: 1.9,
+    co2Consumption: 1.8 + (Math.random() * 0.7),
   },
 ];
 
@@ -68,7 +76,7 @@ export const august2025Signups = [
     areasOfInterest: 'Beach Cleaning',
     joinDate: '2025-08-02',
     status: 'Active' as const,
-    co2Consumption: 3.4,
+    co2Consumption: 3.0 + (Math.random() * 1.5),
   },
   {
     fullName: 'Aditya Shetty',
@@ -78,7 +86,7 @@ export const august2025Signups = [
     areasOfInterest: 'Tree Plantation',
     joinDate: '2025-08-05',
     status: 'Active' as const,
-    co2Consumption: 2.6,
+    co2Consumption: 2.1 + (Math.random() * 0.8),
   },
   {
     fullName: 'Sneha Tiwari',
@@ -88,7 +96,7 @@ export const august2025Signups = [
     areasOfInterest: 'Waste Management',
     joinDate: '2025-08-10',
     status: 'Active' as const,
-    co2Consumption: 3.8,
+    co2Consumption: 2.7 + (Math.random() * 1.3),
   },
   {
     fullName: 'Mehul Jain',
@@ -98,7 +106,7 @@ export const august2025Signups = [
     areasOfInterest: 'Awareness Camps',
     joinDate: '2025-08-14',
     status: 'Active' as const,
-    co2Consumption: 2.2,
+    co2Consumption: 1.8 + (Math.random() * 0.7),
   },
   {
     fullName: 'Tanya Kapoor',
@@ -108,7 +116,7 @@ export const august2025Signups = [
     areasOfInterest: 'E-Waste Drives',
     joinDate: '2025-08-19',
     status: 'Active' as const,
-    co2Consumption: 3.1,
+    co2Consumption: 2.5 + (Math.random() * 1.2),
   },
   {
     fullName: 'Arjun Yadav',
@@ -118,7 +126,7 @@ export const august2025Signups = [
     areasOfInterest: 'Tree Plantation',
     joinDate: '2025-08-23',
     status: 'Active' as const,
-    co2Consumption: 2.9,
+    co2Consumption: 2.1 + (Math.random() * 0.8),
   },
   {
     fullName: 'Kruti Desai',
@@ -128,7 +136,7 @@ export const august2025Signups = [
     areasOfInterest: 'Beach Cleaning',
     joinDate: '2025-08-28',
     status: 'Active' as const,
-    co2Consumption: 3.3,
+    co2Consumption: 3.0 + (Math.random() * 1.5),
   },
 ];
 
@@ -141,7 +149,7 @@ export const september2025Signups = [
     areasOfInterest: 'Awareness Camps',
     joinDate: '2025-09-02',
     status: 'Active' as const,
-    co2Consumption: 2.7,
+    co2Consumption: 1.8 + (Math.random() * 0.7),
   },
   {
     fullName: 'Riya Malhotra',
@@ -151,7 +159,7 @@ export const september2025Signups = [
     areasOfInterest: 'Waste Management',
     joinDate: '2025-09-05',
     status: 'Active' as const,
-    co2Consumption: 3.9,
+    co2Consumption: 2.7 + (Math.random() * 1.3),
   },
   {
     fullName: 'Harshad Sawant',
@@ -161,7 +169,7 @@ export const september2025Signups = [
     areasOfInterest: 'Tree Plantation',
     joinDate: '2025-09-08',
     status: 'Active' as const,
-    co2Consumption: 2.5,
+    co2Consumption: 2.1 + (Math.random() * 0.8),
   },
   {
     fullName: 'Shruti Menon',
@@ -171,7 +179,7 @@ export const september2025Signups = [
     areasOfInterest: 'Beach Cleaning',
     joinDate: '2025-09-11',
     status: 'Active' as const,
-    co2Consumption: 3.6,
+    co2Consumption: 3.0 + (Math.random() * 1.5),
   },
   {
     fullName: 'Abhishek Bhat',
@@ -181,7 +189,7 @@ export const september2025Signups = [
     areasOfInterest: 'E-Waste Drives',
     joinDate: '2025-09-15',
     status: 'Active' as const,
-    co2Consumption: 3.0,
+    co2Consumption: 2.5 + (Math.random() * 1.2),
   },
   {
     fullName: 'Kavita More',
@@ -191,7 +199,7 @@ export const september2025Signups = [
     areasOfInterest: 'Awareness Camps',
     joinDate: '2025-09-18',
     status: 'Active' as const,
-    co2Consumption: 2.4,
+    co2Consumption: 1.8 + (Math.random() * 0.7),
   },
   {
     fullName: 'Manish Naik',
@@ -201,7 +209,7 @@ export const september2025Signups = [
     areasOfInterest: 'Tree Plantation',
     joinDate: '2025-09-21',
     status: 'Active' as const,
-    co2Consumption: 2.6,
+    co2Consumption: 2.1 + (Math.random() * 0.8),
   },
   {
     fullName: 'Rutuja Patkar',
@@ -211,7 +219,7 @@ export const september2025Signups = [
     areasOfInterest: 'Waste Management',
     joinDate: '2025-09-24',
     status: 'Active' as const,
-    co2Consumption: 3.3,
+    co2Consumption: 2.7 + (Math.random() * 1.3),
   },
   {
     fullName: 'Pooja Kulkarni',
@@ -221,7 +229,7 @@ export const september2025Signups = [
     areasOfInterest: 'Beach Cleaning',
     joinDate: '2025-09-27',
     status: 'Active' as const,
-    co2Consumption: 3.7,
+    co2Consumption: 3.0 + (Math.random() * 1.5),
   },
   {
     fullName: 'Samir Joshi',
@@ -231,7 +239,7 @@ export const september2025Signups = [
     areasOfInterest: 'E-Waste Drives',
     joinDate: '2025-09-30',
     status: 'Active' as const,
-    co2Consumption: 2.9,
+    co2Consumption: 2.5 + (Math.random() * 1.2),
   },
 ];
 
@@ -244,7 +252,7 @@ export const october2025Signups = [
     areasOfInterest: 'Tree Plantation',
     joinDate: '2025-10-05',
     status: 'Active' as const,
-    co2Consumption: 2.8,
+    co2Consumption: 2.1 + (Math.random() * 0.8),
   },
   {
     fullName: 'Vaibhavi Dhuri',
@@ -254,7 +262,7 @@ export const october2025Signups = [
     areasOfInterest: 'Awareness Camps',
     joinDate: '2025-10-10',
     status: 'Active' as const,
-    co2Consumption: 2.3,
+    co2Consumption: 1.8 + (Math.random() * 0.7),
   },
 ];
 
@@ -264,5 +272,3 @@ export const allVolunteerSignups = [
     ...september2025Signups,
     ...october2025Signups
 ];
-
-    
