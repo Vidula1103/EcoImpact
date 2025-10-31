@@ -35,23 +35,23 @@ export default function CertificatePage() {
 
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 print:hidden flex gap-2">
+        <div className="absolute top-4 right-4 z-50 print:hidden flex gap-2">
             <Button variant="outline" onClick={() => router.back()}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back
+                Back to Certificates
             </Button>
             <Button onClick={handlePrint}>
                 <Download className="mr-2 h-4 w-4" />
                 Download / Print
             </Button>
         </div>
-        <div className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-8 border-primary print:shadow-none print:border-none print:m-0 print:p-8">
+        <div className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-8 border-primary print:shadow-none print:my-0 print:mx-auto print:border-none print:p-8">
             <style jsx global>{`
                 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap');
                 @media print {
                     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     @page {
-                        size: A4 landscape;
+                        size: landscape;
                         margin: 0;
                     }
                 }
