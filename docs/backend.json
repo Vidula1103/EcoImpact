@@ -117,66 +117,6 @@
         "areaOfInterest"
       ]
     },
-    "VolunteerSignup": {
-      "title": "Volunteer Signup",
-      "type": "object",
-      "description": "Represents a single volunteer signup record for analytics.",
-      "properties": {
-        "volunteerId": {
-          "type": "string",
-          "description": "Auto-generated unique identifier for the volunteer signup."
-        },
-        "fullName": {
-          "type": "string"
-        },
-        "email": {
-          "type": "string",
-          "format": "email"
-        },
-        "phoneNumber": {
-          "type": "string"
-        },
-        "gender": {
-          "type": "string",
-          "enum": [
-            "Male",
-            "Female",
-            "Other"
-          ]
-        },
-        "city": {
-          "type": "string"
-        },
-        "activityInterest": {
-          "type": "string"
-        },
-        "joinDate": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "availability": {
-          "type": "string",
-          "enum": [
-            "Weekdays",
-            "Weekends"
-          ]
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Active",
-            "Pending"
-          ]
-        }
-      },
-      "required": [
-        "volunteerId",
-        "fullName",
-        "email",
-        "joinDate",
-        "status"
-      ]
-    },
     "Footprint": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Footprint",
@@ -395,26 +335,6 @@
             {
               "name": "volunteerId",
               "description": "The unique identifier for the volunteer."
-            }
-          ]
-        }
-      },
-       {
-        "path": "/volunteer_signups/{monthId}/{volunteerId}",
-        "definition": {
-          "entityName": "VolunteerSignup",
-          "schema": {
-            "$ref": "#/backend/entities/VolunteerSignup"
-          },
-          "description": "Stores volunteer signup records for analytics, partitioned by month.",
-          "params": [
-            {
-              "name": "monthId",
-              "description": "The month of the signup (e.g., 'August2025')."
-            },
-            {
-              "name": "volunteerId",
-              "description": "The unique identifier for the volunteer signup record."
             }
           ]
         }
