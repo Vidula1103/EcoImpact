@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import type { QrCodeSuccessCallback, QrCodeErrorCallback } from 'html5-qrcode';
 
@@ -10,8 +10,6 @@ interface QrScannerProps {
 }
 
 const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) => {
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
-
   useEffect(() => {
     // The regionId 'qr-scanner-region' must match the div id below
     const scanner = new Html5QrcodeScanner(
@@ -29,19 +27,18 @@ const QrScanner: React.FC<QrScannerProps> = ({ onScanSuccess, onScanFailure }) =
       },
       /* verbose= */ false
     );
-    scannerRef.current = scanner;
 
     scanner.render(onScanSuccess, onScanFailure);
 
     // Cleanup function to stop the scanner when the component unmounts
     return () => {
-      if (scannerRef.current) {
-        scannerRef.current.clear().catch(error => {
-          // This can fail if the component is unmounted quickly, so we can ignore the error.
-          // console.error("Failed to clear html5QrcodeScanner.", error);
-        });
-        scannerRef.current = null;
-      }
+        // Using a try-catch block to handle potential errors on cleanup,
+        // for example, if the scanner element is already gone.
+        try {
+            scanner.clear();
+        } catch (error) {
+            // console.error("Failed to clear html5QrcodeScanner.", error);
+        }
     };
   }, [onScanSuccess, onScanFailure]);
 
