@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { activities } from "@/lib/data";
-import { PlusCircle, QrCode, Edit, Trash2 } from "lucide-react";
+import { PlusCircle, QrCode, Edit, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminActivitiesPage() {
@@ -33,7 +33,7 @@ export default function AdminActivitiesPage() {
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Location</TableHead>
-                <TableHead>Participants</TableHead>
+                <TableHead>Registration Data</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -48,7 +48,14 @@ export default function AdminActivitiesPage() {
                   </TableCell>
                   <TableCell>{activity.date}</TableCell>
                   <TableCell>{activity.location}</TableCell>
-                  <TableCell>{Math.floor(Math.random() * 50) + 10}</TableCell>
+                  <TableCell>
+                     <Button variant="outline" size="sm" asChild>
+                       <Link href={`/admin/activities/${activity.id}/registrations`}>
+                        <Users className="mr-2 h-4 w-4" />
+                        View Users
+                       </Link>
+                    </Button>
+                  </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button variant="outline" size="sm" asChild>
                        <Link href={`/admin/activities/${activity.id}/qr`}>

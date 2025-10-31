@@ -212,15 +212,31 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to User participating in the activity. (Relationship: User N:N Activity)"
+          "description": "Reference to User participating in the activity."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Denormalized name of the user for easy display."
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Denormalized email of the user for easy display."
+        },
+        "userContact": {
+          "type": "string",
+          "description": "Contact number provided during registration."
         },
         "activityId": {
           "type": "string",
-          "description": "Reference to Activity the user is participating in. (Relationship: Activity N:N User)"
+          "description": "Reference to Activity the user is participating in."
+        },
+        "activityName": {
+          "type": "string",
+          "description": "Denormalized name of the activity."
         },
         "participationDate": {
           "type": "string",
-          "description": "Date when the user participated in the activity.",
+          "description": "Date when the user registered for or completed the activity.",
           "format": "date-time"
         },
         "status": {
@@ -404,7 +420,7 @@
           "schema": {
             "$ref": "#/backend/entities/ActivityParticipation"
           },
-          "description": "Linking table for users and activities.",
+          "description": "Linking table for users and activities. Contains denormalized user data for easy display in admin panels.",
           "params": [
             {
               "name": "activityParticipationId",
@@ -458,6 +474,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (queries are not filters), and provide clarity for security rules. It follows the principle of denormalization, segregates data based on access needs, and uses consistent access modeling.\n\n**Authorization Independence:**\n* User specific data is located under `/users/{userId}` path.\n* Activity documents will include the `eventLeaderId`, avoiding the need to fetch the event leader's information from a separate document during rule evaluation.\n* The `ActivityParticipation` is a linking table between `User` and `Activity`. Access control is handled at this level based on the user's authentication status. Additional information can be denormalized inside the `ActivityParticipation` if needed (e.g. the role of a user in the activity, a timestamp).\n* The new `attendance` collection stores records of completed participation.\n* Global roles are managed through existence checks on the `/roles_admin/{uid}` collection.\n* The `volunteer_signups` collection is added for analytics, partitioned by month for efficient querying over time. It includes a `co2Consumption` field for detailed analysis."
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (queries are not filters), and provide clarity for security rules. It follows the principle of denormalization, segregates data based on access needs, and uses consistent access modeling.\n\n**Authorization Independence:**\n* User specific data is located under `/users/{userId}` path.\n* Activity documents will include the `eventLeaderId`, avoiding the need to fetch the event leader's information from a separate document during rule evaluation.\n* The `ActivityParticipation` collection serves as a scalable linking table for the many-to-many relationship between Users and Activities. It now includes denormalized user data like `userName` and `userEmail` to avoid extra document reads when displaying registration lists, which is more efficient for the admin panel.\n* The new `attendance` collection stores records of completed participation.\n* Global roles are managed through existence checks on the `/roles_admin/{uid}` collection.\n* The `volunteer_signups` collection is added for analytics, partitioned by month for efficient querying over time. It includes a `co2Consumption` field for detailed analysis."
   }
 }
