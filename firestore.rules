@@ -24,7 +24,7 @@
  *
  * Key Security Decisions:
  * - Users can only access their own data under their respective /users/{userId} path.
- * - Listing of users is disallowed for privacy reasons.
+ * - Listing of users is disallowed for privacy reasons, except for admins.
  * - Activities are publicly readable, but creating, updating, and deleting them
  *   requires authentication and potentially authorization (e.g., event leader).
  * - The rules leverage denormalization, such as including the `eventLeaderId` in the
@@ -69,18 +69,19 @@ service cloud.firestore {
      * @path /users/{userId}
      * @allow (create) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 creates their own profile document with matching ID.
      * @allow (get) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 reads their own profile document.
+     * @allow (list) An admin can list all user documents.
      * @allow (update) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 updates their own profile document.
      * @allow (delete) User iKxdkxUdO7RJuzftsBNHbxkmCFJ2 deletes their own profile document.
      * @deny (create) User abc tries to create user iKxdkxUdO7RJuzftsBNHbxkmCFJ2's profile.
      * @deny (get) User abc tries to read user iKxdkxUdO7RJuzftsBNHbxkmCFJ2's profile document.
-     * @principle Enforces document ownership for all operations.
+     * @principle Enforces document ownership for all operations, with a special exception for admins to list users.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId) || isAdmin();
     }
 
     /**
@@ -128,8 +129,8 @@ service cloud.firestore {
      * @principle Enforces document ownership, restricting access to the owner only.
      */
     match /users/{userId}/footprints/{footprintId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
