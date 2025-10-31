@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -24,6 +23,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   Dialog,
@@ -33,7 +33,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Trash2, User, Phone, FileText, QrCode } from "lucide-react";
+import { Trash2, User, Phone, FileText, QrCode, CheckCircle } from "lucide-react";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import QrScanner from "@/components/common/qr-scanner";
@@ -51,6 +51,8 @@ export default function HistoryPage() {
     const { toast } = useToast();
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
+    const [isSuccessAlertOpen, setIsSuccessAlertOpen] = useState(false);
+    const [completedActivity, setCompletedActivity] = useState<{id: string, name: string} | null>(null);
 
     const userParticipationQuery = useMemoFirebase(() => {
         if (!user) return null;
@@ -166,7 +168,8 @@ export default function HistoryPage() {
             });
 
             forceRefetch();
-            router.push(`/attend?activityName=${encodeURIComponent(activityDetails.name)}`);
+            setCompletedActivity({ id: activityId, name: activityDetails.name });
+            setIsSuccessAlertOpen(true);
 
 
         } catch (error: any) {
@@ -181,17 +184,18 @@ export default function HistoryPage() {
 
     const handleScanError = (errorMessage: any) => {
         const messageString = String(errorMessage);
-        const isNotFound = messageString.includes("NotFoundException") || messageString.includes("No QR code found") || messageString.includes("No barcode or QR code detected");
-        
-        if (!isNotFound) {
-            console.error(`QR Code scan error: ${messageString}`);
-            toast({
-                variant: "destructive",
-                title: "Scan Error",
-                description: "An unexpected error occurred. Please ensure camera permissions are enabled and try again.",
-                duration: 5000,
-            });
+        if (messageString.includes("NotFoundException") || messageString.includes("No QR code found") || messageString.includes("No barcode or QR code detected")) {
+          // This is a frequent, non-critical error when no QR code is in view. We can ignore it to prevent console spam.
+          return;
         }
+
+        console.error(`QR Code scan error: ${messageString}`);
+        toast({
+            variant: "destructive",
+            title: "Scan Error",
+            description: "An unexpected error occurred. Please ensure camera permissions are enabled and try again.",
+            duration: 5000,
+        });
     };
 
     const isLoading = isUserLoading || areParticipationsLoading || isActivityLoading;
@@ -330,6 +334,25 @@ export default function HistoryPage() {
                 </Dialog>
             </CardFooter>
         </Card>
+        <AlertDialog open={isSuccessAlertOpen} onOpenChange={setIsSuccessAlertOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <div className="flex justify-center mb-4">
+                    <CheckCircle className="h-16 w-16 text-green-500" />
+                </div>
+                <AlertDialogTitle className="text-center">Activity Completed!</AlertDialogTitle>
+                <AlertDialogDescription className="text-center">
+                    Congratulations on completing "{completedActivity?.name || 'the activity'}". Your participation has been recorded.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="sm:justify-center">
+                    <AlertDialogCancel>Close</AlertDialogCancel>
+                    <AlertDialogAction asChild>
+                        <Link href="/profile/certificates">Go to My Certificates</Link>
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
       </>
     );
 }
