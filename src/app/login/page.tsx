@@ -16,7 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { ArrowLeft } from "lucide-react";
 
@@ -78,6 +78,16 @@ export default function LoginPage() {
           email: user.email,
           profilePicture: user.photoURL,
           carbonFootprintSaved: 0,
+      }, { merge: true });
+
+      // Also create or merge a record in the admin database
+      const adminUserRef = doc(firestore, "admin_databases_users", user.uid);
+      await setDoc(adminUserRef, {
+        id: user.uid,
+        name: user.displayName,
+        email: user.email,
+        joinDate: serverTimestamp(),
+        role: 'user',
       }, { merge: true });
 
       toast({
