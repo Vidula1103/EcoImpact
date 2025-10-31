@@ -1,10 +1,9 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, deleteDoc, getDocs, updateDoc, addDoc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { collection, query, where, doc, deleteDoc, getDocs, writeBatch, serverTimestamp } from "firebase/firestore";
 import type { ActivityParticipation } from '@/lib/types';
 import type { Activity } from '@/lib/data';
 import { activities as staticActivities } from '@/lib/data';
@@ -38,7 +37,6 @@ import { Trash2, User, Phone, FileText, QrCode, CheckCircle } from "lucide-react
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import QrScanner from "@/components/common/qr-scanner";
-import { useRouter } from "next/navigation";
 
 
 interface EnrichedParticipation extends ActivityParticipation {
@@ -48,12 +46,12 @@ interface EnrichedParticipation extends ActivityParticipation {
 export default function HistoryPage() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
-    const router = useRouter();
     const { toast } = useToast();
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
     const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
     const [completedActivityName, setCompletedActivityName] = useState('');
+    const [completedActivityId, setCompletedActivityId] = useState('');
 
     const userParticipationQuery = useMemoFirebase(() => {
         if (!user) return null;
@@ -158,6 +156,7 @@ export default function HistoryPage() {
             
             batch.update(participationDoc.ref, {
                 status: 'completed',
+                scannedData: decodedText, // Save the full QR data
                 participationDate: serverTimestamp(),
             });
     
@@ -174,6 +173,7 @@ export default function HistoryPage() {
     
             forceRefetch();
             setCompletedActivityName(activityDetails.name);
+            setCompletedActivityId(activityDetails.id);
             setIsSuccessDialogOpen(true);
     
         } catch (error: any) {
@@ -186,20 +186,15 @@ export default function HistoryPage() {
     };
     
     const handleScanError = (errorMessage: any) => {
-        // Do not call toast() for common scanning errors that fire on every frame.
-        // This prevents the infinite loop error.
         const messageString = String(errorMessage);
         if (
             messageString.includes("NotFoundException") ||
             messageString.includes("No QR code found") || 
             messageString.includes("No barcode or QR code detected")
         ) {
-          // These errors are expected when no QR code is in view.
-          // We can safely ignore them and not trigger a state update.
           return;
         }
 
-        // For other, more critical errors (like camera permissions), show a toast.
         console.error(`QR Code scan error: ${messageString}`);
         toast({
             variant: "destructive",
@@ -270,8 +265,32 @@ export default function HistoryPage() {
                                         <TableCell>
                                             {p.participationDate ? format(new Date(p.participationDate.seconds * 1000), "PPP") : '-'}
                                         </TableCell>
-                                        <TableCell className="text-right">
-                                            {p.status === 'registered' ? (
+                                        <TableCell className="text-right space-x-2">
+                                            {p.status === 'registered' && (
+                                                <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
+                                                    <DialogTrigger asChild>
+                                                        <Button variant="outline" size="sm">
+                                                            <QrCode className="mr-2 h-4 w-4"/>
+                                                            Scan Attendance
+                                                        </Button>
+                                                    </DialogTrigger>
+                                                    <DialogContent>
+                                                        <DialogHeader>
+                                                            <DialogTitle>Scan Attendance QR</DialogTitle>
+                                                            <DialogDescription>
+                                                                Point your camera at the QR code provided by the activity leader.
+                                                            </DialogDescription>
+                                                        </DialogHeader>
+                                                        {isScannerOpen && (
+                                                        <QrScanner 
+                                                            onScanSuccess={handleScanSuccess}
+                                                            onScanFailure={handleScanError}
+                                                        />
+                                                        )}
+                                                    </DialogContent>
+                                                </Dialog>
+                                            )}
+                                            {p.status === 'registered' && (
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
                                                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
@@ -297,14 +316,15 @@ export default function HistoryPage() {
                                                         </AlertDialogFooter>
                                                     </AlertDialogContent>
                                                 </AlertDialog>
-                                            ) : p.status === 'completed' ? (
+                                            )}
+                                            {p.status === 'completed' && (
                                                 <Button variant="outline" size="sm" asChild>
                                                     <Link href={`/profile/certificates/${p.activityId}`}>
                                                         <FileText className="mr-2 h-4 w-4" />
                                                         Certificate
                                                     </Link>
                                                 </Button>
-                                            ) : null}
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -320,46 +340,22 @@ export default function HistoryPage() {
                     </div>
                 )}
             </CardContent>
-             <CardFooter className="flex justify-end pt-4">
-                <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
-                    <DialogTrigger asChild>
-                        <Button>
-                            <QrCode className="mr-2 h-4 w-4"/>
-                            Scan Attendance QR
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Scan Attendance QR</DialogTitle>
-                            <DialogDescription>
-                                Point your camera at the QR code provided by the activity leader.
-                            </DialogDescription>
-                        </DialogHeader>
-                        {isScannerOpen && (
-                          <QrScanner 
-                              onScanSuccess={handleScanSuccess}
-                              onScanFailure={handleScanError}
-                          />
-                        )}
-                    </DialogContent>
-                </Dialog>
-            </CardFooter>
         </Card>
-         <AlertDialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+        <AlertDialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <div className="flex justify-center mb-4">
                         <CheckCircle className="h-16 w-16 text-green-500" />
                     </div>
-                    <AlertDialogTitle className="text-center">Activity Completed!</AlertDialogTitle>
+                    <AlertDialogTitle className="text-center">Activity successfully completed!</AlertDialogTitle>
                     <AlertDialogDescription className="text-center">
-                        Congratulations on completing "{completedActivityName}". Your participation has been recorded.
+                       Congratulations on completing "{completedActivityName}". You can now generate your participation certificate.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="sm:justify-center">
                     <AlertDialogCancel onClick={() => setIsSuccessDialogOpen(false)}>Close</AlertDialogCancel>
                     <AlertDialogAction asChild>
-                       <Link href="/profile/certificates">Generate Certificate</Link>
+                       <Link href={`/profile/certificates/${completedActivityId}`}>Generate Certificate</Link>
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
