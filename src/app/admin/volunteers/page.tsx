@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -25,6 +25,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { allVolunteerSignups } from "@/lib/mock-volunteer-signups";
 
 type Volunteer = {
     id: string;
@@ -39,12 +41,47 @@ type Volunteer = {
     };
 };
 
+type VolunteerSignup = {
+    fullName: string;
+    email: string;
+    phoneNumber: string;
+    city: string;
+    areasOfInterest: string;
+    joinDate: string;
+    status: 'Active' | 'Pending';
+};
+
+
 export default function AdminVolunteersPage() {
     const firestore = useFirestore();
     const { toast } = useToast();
     
     const volunteersQuery = useMemoFirebase(() => collection(firestore, 'volunteers'), [firestore]);
     const { data: volunteers, isLoading } = useCollection<Volunteer>(volunteersQuery);
+
+    const [lastUpdated, setLastUpdated] = useState(new Date());
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setLastUpdated(new Date());
+        }, 60000); // Update every minute
+        return () => clearInterval(timer);
+    }, []);
+
+    const chartData = useMemo(() => {
+        const counts = allVolunteerSignups.reduce((acc, signup) => {
+            const month = new Date(signup.joinDate).toLocaleString('default', { month: 'long', year: 'numeric' });
+            acc[month] = (acc[month] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+
+        const monthOrder = ["July 2025", "August 2025", "September 2025", "October 2025"];
+        return monthOrder.map(month => ({
+            month: month.split(' ')[0],
+            signups: counts[month] || 0,
+        }));
+    }, []);
+
 
     const handleDelete = (volunteerId: string) => {
         if (!firestore) return;
@@ -68,7 +105,7 @@ export default function AdminVolunteersPage() {
 
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
         <div>
             <h1 className="text-3xl font-bold font-headline">Manage Volunteers</h1>
             <p className="text-muted-foreground">View or remove volunteer profiles.</p>
@@ -76,8 +113,8 @@ export default function AdminVolunteersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Volunteer List</CardTitle>
-          <CardDescription>A list of all registered volunteers.</CardDescription>
+          <CardTitle>Registered Volunteer Profiles</CardTitle>
+          <CardDescription>A list of all registered volunteers in the main 'volunteers' collection.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -166,6 +203,66 @@ export default function AdminVolunteersPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold font-headline">Volunteer Statistics and Database</h2>
+        <Card>
+            <CardHeader>
+                <CardTitle>Volunteer Signup Database</CardTitle>
+                <CardDescription>Detailed records of volunteer signups from the last four months.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Full Name</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Phone Number</TableHead>
+                            <TableHead>City</TableHead>
+                            <TableHead>Areas of Interest</TableHead>
+                            <TableHead>Join Date</TableHead>
+                            <TableHead>Status</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {allVolunteerSignups.map((signup, index) => (
+                            <TableRow key={index}>
+                                <TableCell>{signup.fullName}</TableCell>
+                                <TableCell>{signup.email}</TableCell>
+                                <TableCell>{signup.phoneNumber}</TableCell>
+                                <TableCell>{signup.city}</TableCell>
+                                <TableCell>{signup.areasOfInterest}</TableCell>
+                                <TableCell>{signup.joinDate}</TableCell>
+                                <TableCell>{signup.status}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                 </Table>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Volunteer Signups (Last 4 Months)</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="month" />
+                        <YAxis allowDecimals={false} />
+                        <Tooltip />
+                        <Legend />
+                        <Bar dataKey="signups" name="Signups" fill="hsl(var(--primary))" />
+                    </BarChart>
+                </ResponsiveContainer>
+                <p className="text-xs text-muted-foreground text-center">
+                    Last Updated: {lastUpdated.toLocaleString()}
+                </p>
+            </CardContent>
+        </Card>
+      </div>
+
     </div>
   );
 }

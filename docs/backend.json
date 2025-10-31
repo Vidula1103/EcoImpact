@@ -281,6 +281,22 @@
         "timestamp",
         "status"
       ]
+    },
+    "VolunteerSignup": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VolunteerSignup",
+      "type": "object",
+      "description": "Represents a detailed volunteer signup record for analytics.",
+      "properties": {
+        "fullName": { "type": "string", "description": "Full name of the volunteer." },
+        "email": { "type": "string", "format": "email", "description": "Email address of the volunteer." },
+        "phoneNumber": { "type": "string", "description": "Phone number of the volunteer." },
+        "city": { "type": "string", "description": "City of residence." },
+        "areasOfInterest": { "type": "string", "description": "Volunteer's chosen areas of interest." },
+        "joinDate": { "type": "string", "format": "date", "description": "Date the volunteer signed up." },
+        "status": { "type": "string", "enum": ["Active", "Pending"], "description": "The status of the volunteer's registration." }
+      },
+      "required": ["fullName", "email", "phoneNumber", "city", "areasOfInterest", "joinDate", "status"]
     }
   },
   "auth": {
@@ -424,6 +440,18 @@
               "name": "userId",
               "description": "The unique identifier for the user."
             }
+          ]
+        }
+      },
+      {
+        "path": "/volunteer_signups/{month}/{volunteerId}",
+        "definition": {
+          "entityName": "VolunteerSignup",
+          "schema": { "$ref": "#/backend/entities/VolunteerSignup" },
+          "description": "Stores detailed volunteer signup records, partitioned by month for analytics.",
+          "params": [
+            { "name": "month", "description": "The month of the signup, e.g., 'July2025'." },
+            { "name": "volunteerId", "description": "The unique ID for the volunteer signup record." }
           ]
         }
       }
