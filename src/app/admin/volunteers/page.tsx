@@ -26,7 +26,8 @@ import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { allVolunteerSignups } from "@/lib/mock-volunteer-signups";
+import { allVolunteerSignups, july2025Signups, august2025Signups, september2025Signups, october2025Signups } from "@/lib/mock-volunteer-signups";
+import { Separator } from "@/components/ui/separator";
 
 type Volunteer = {
     id: string;
@@ -50,6 +51,13 @@ type VolunteerSignup = {
     joinDate: string;
     status: 'Active' | 'Pending';
 };
+
+const signupDataByMonth = [
+    { month: "July 2025", data: july2025Signups },
+    { month: "August 2025", data: august2025Signups },
+    { month: "September 2025", data: september2025Signups },
+    { month: "October 2025", data: october2025Signups },
+];
 
 
 export default function AdminVolunteersPage() {
@@ -225,16 +233,25 @@ export default function AdminVolunteersPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {allVolunteerSignups.map((signup, index) => (
-                            <TableRow key={index}>
-                                <TableCell>{signup.fullName}</TableCell>
-                                <TableCell>{signup.email}</TableCell>
-                                <TableCell>{signup.phoneNumber}</TableCell>
-                                <TableCell>{signup.city}</TableCell>
-                                <TableCell>{signup.areasOfInterest}</TableCell>
-                                <TableCell>{signup.joinDate}</TableCell>
-                                <TableCell>{signup.status}</TableCell>
-                            </TableRow>
+                        {signupDataByMonth.map(({ month, data }) => (
+                            <React.Fragment key={month}>
+                                <TableRow>
+                                    <TableCell colSpan={7} className="py-2 px-2 bg-secondary font-semibold text-secondary-foreground">
+                                        {month}
+                                    </TableCell>
+                                </TableRow>
+                                {data.map((signup) => (
+                                    <TableRow key={signup.email}>
+                                        <TableCell>{signup.fullName}</TableCell>
+                                        <TableCell>{signup.email}</TableCell>
+                                        <TableCell>{signup.phoneNumber}</TableCell>
+                                        <TableCell>{signup.city}</TableCell>
+                                        <TableCell>{signup.areasOfInterest}</TableCell>
+                                        <TableCell>{signup.joinDate}</TableCell>
+                                        <TableCell>{signup.status}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </React.Fragment>
                         ))}
                     </TableBody>
                  </Table>
@@ -266,3 +283,5 @@ export default function AdminVolunteersPage() {
     </div>
   );
 }
+
+    
