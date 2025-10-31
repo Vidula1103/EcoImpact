@@ -137,7 +137,18 @@ export default function HistoryPage() {
             const querySnapshot = await getDocs(participationQuery);
 
             if (querySnapshot.empty) {
-                throw new Error("No active registration found for this activity. You may have already completed it.");
+                // Check if already completed
+                const completedQuery = query(
+                    collection(firestore, 'activityParticipations'),
+                    where('userId', '==', user.uid),
+                    where('activityId', '==', activityId),
+                    where('status', '==', 'completed')
+                );
+                const completedSnapshot = await getDocs(completedQuery);
+                if (!completedSnapshot.empty) {
+                    throw new Error("You have already completed this activity.");
+                }
+                throw new Error("No active registration found for this activity.");
             }
 
             // Update the found document
@@ -170,14 +181,17 @@ export default function HistoryPage() {
 
 
     const handleScanError = (errorMessage: string) => {
-        console.error(`QR Code scan error: ${errorMessage}`);
-        // This toast provides more helpful feedback to the user
-        toast({
-            variant: "destructive",
-            title: "Scan Error",
-            description: "Could not detect a QR code. Please try again. Ensure the code is clear, well-lit, and centered in the scanner.",
-            duration: 5000,
-        });
+        // This callback is called for every frame that doesn't contain a QR code.
+        // We can choose to ignore these messages to avoid spamming the user.
+        if (!errorMessage.includes("No QR code found")) {
+            console.error(`QR Code scan error: ${errorMessage}`);
+            toast({
+                variant: "destructive",
+                title: "Scan Error",
+                description: "Could not detect a QR code. Please try again. Ensure the code is clear and well-lit.",
+                duration: 5000,
+            });
+        }
     };
 
     const isLoading = isUserLoading || areParticipationsLoading || isActivityLoading;
