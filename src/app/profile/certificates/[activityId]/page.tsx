@@ -35,7 +35,7 @@ export default function CertificatePage() {
 
     return (
       <>
-        <div className="absolute top-4 right-4 z-50 print:hidden flex gap-2">
+        <div id="print-controls" className="absolute top-4 right-4 z-50 flex gap-2">
             <Button variant="outline" onClick={() => router.back()}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Certificates
@@ -45,11 +45,32 @@ export default function CertificatePage() {
                 Download / Print
             </Button>
         </div>
-        <div className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-8 border-primary print:shadow-none print:my-0 print:mx-auto print:border-none print:p-8">
+        <div id="certificate-container" className="bg-white text-gray-800 font-sans p-8 md:p-12 w-[11in] h-[8.5in] mx-auto my-12 shadow-2xl border-8 border-primary">
             <style jsx global>{`
                 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap');
+                
                 @media print {
-                    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                    body * {
+                        visibility: hidden;
+                    }
+                    #certificate-container, #certificate-container * {
+                        visibility: visible;
+                    }
+                    #certificate-container {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                        height: 100%;
+                        margin: 0;
+                        padding: 2rem;
+                        border: none;
+                        box-shadow: none;
+                    }
+                    body { 
+                        -webkit-print-color-adjust: exact; 
+                        print-color-adjust: exact; 
+                    }
                     @page {
                         size: landscape;
                         margin: 0;
