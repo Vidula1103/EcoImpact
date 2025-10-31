@@ -34,7 +34,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Trash2, User, Phone, FileText, QrCode, CheckCircle } from "lucide-react";
+import { Trash2, User, Phone, FileText, QrCode } from "lucide-react";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import QrScanner from "@/components/common/qr-scanner";
@@ -52,8 +52,6 @@ export default function HistoryPage() {
     const { toast } = useToast();
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
-    const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
-    const [completedActivity, setCompletedActivity] = useState<EnrichedParticipation | null>(null);
 
     // 1. Fetch user's participations
     const userParticipationQuery = useMemoFirebase(() => {
@@ -76,6 +74,7 @@ export default function HistoryPage() {
                 title: "Cancellation Successful",
                 description: "You have been removed from the activity.",
             });
+            forceRefetch();
           })
           .catch((serverError) => {
             const permissionError = new FirestorePermissionError({
@@ -121,9 +120,15 @@ export default function HistoryPage() {
         try {
             const url = new URL(decodedText);
             const activityId = url.searchParams.get('activityId');
+            const leaderId = url.searchParams.get('leaderId');
 
             if (!activityId) {
                 throw new Error("Invalid QR code: activityId not found.");
+            }
+
+            const activityDetails = staticActivities.find(a => a.id === activityId);
+            if (!activityDetails) {
+                 throw new Error("Activity not found for this QR code.");
             }
 
             // Find the participation document for this user and activity
@@ -137,7 +142,6 @@ export default function HistoryPage() {
             const querySnapshot = await getDocs(participationQuery);
 
             if (querySnapshot.empty) {
-                // Check if already completed
                 const completedQuery = query(
                     collection(firestore, 'activityParticipations'),
                     where('userId', '==', user.uid),
@@ -146,28 +150,32 @@ export default function HistoryPage() {
                 );
                 const completedSnapshot = await getDocs(completedQuery);
                 if (!completedSnapshot.empty) {
-                    throw new Error("You have already completed this activity.");
+                     throw new Error("You have already completed this activity.");
                 }
                 throw new Error("No active registration found for this activity.");
             }
 
-            // Update the found document
+            // Update the participation doc
             const participationDoc = querySnapshot.docs[0];
             await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
                 status: 'completed'
             });
 
-            // Set state to show success dialog
-            const activityDetails = staticActivities.find(a => a.id === activityId);
-            setCompletedActivity({
-                ...participationDoc.data() as ActivityParticipation,
-                id: participationDoc.id,
-                activityDetails,
+            // Record attendance
+            await addDoc(collection(firestore, 'attendance'), {
+                userId: user.uid,
+                activityId: activityId,
+                leaderId: leaderId,
+                timestamp: new Date(),
+                status: 'completed',
             });
-            setIsSuccessDialogOpen(true);
 
             // Force the useCollection hook to refetch data to update the UI
             forceRefetch();
+
+            // Redirect to success page
+            router.push(`/attend?activityName=${encodeURIComponent(activityDetails.name)}`);
+
 
         } catch (error: any) {
             console.error(`QR processing error: ${error.message}`);
@@ -332,32 +340,6 @@ export default function HistoryPage() {
                 </Dialog>
             </CardFooter>
         </Card>
-        
-        <AlertDialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                <div className="flex justify-center">
-                    <CheckCircle className="h-16 w-16 text-green-500" />
-                </div>
-                <AlertDialogTitle className="text-center">Activity Completed!</AlertDialogTitle>
-                <AlertDialogDescription className="text-center">
-                    Congratulations on completing "{completedActivity?.activityDetails?.name}". You can now generate your certificate.
-                </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter className="sm:justify-center">
-                <AlertDialogCancel>Close</AlertDialogCancel>
-                <AlertDialogAction asChild>
-                    <Link href={`/profile/certificates/${completedActivity?.activityId}`}>
-                        Generate Certificate
-                    </Link>
-                </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
       </>
     );
-
-    
 }
-
-    
