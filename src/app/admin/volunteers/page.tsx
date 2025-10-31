@@ -234,7 +234,7 @@ export default function AdminVolunteersPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {signupDataByMonth.map(({ month, data }) => (
+                        {signupDataByMonth.slice().reverse().map(({ month, data }) => (
                             <React.Fragment key={month}>
                                 <TableRow>
                                     <TableCell colSpan={7} className="py-2 px-2 bg-secondary font-semibold text-secondary-foreground">
