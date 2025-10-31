@@ -108,7 +108,6 @@ export default function HistoryPage() {
 
     const handleScanSuccess = async (decodedText: string) => {
         setIsScannerOpen(false);
-        toast({ title: "QR Code Scanned!", description: "Processing attendance..." });
     
         if (!user || !firestore) {
             toast({ variant: "destructive", title: "Error", description: "User or database not available." });
