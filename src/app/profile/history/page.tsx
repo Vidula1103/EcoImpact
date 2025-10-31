@@ -119,7 +119,7 @@ export default function HistoryPage() {
         try {
             const url = new URL(decodedText);
             const activityId = url.searchParams.get('activityId');
-            const leaderId = url.searchParams.get('leaderId');
+            const leaderId = url.search_params.get('leaderId');
 
             if (!activityId) {
                 throw new Error("Invalid QR code: activityId not found.");
@@ -140,7 +140,7 @@ export default function HistoryPage() {
             const querySnapshot = await getDocs(participationQuery);
 
             if (querySnapshot.empty) {
-                const completedQuery = query(
+                 const completedQuery = query(
                     collection(firestore, 'activityParticipations'),
                     where('userId', '==', user.uid),
                     where('activityId', '==', activityId),
@@ -150,27 +150,26 @@ export default function HistoryPage() {
                 if (!completedSnapshot.empty) {
                      throw new Error("You have already completed this activity.");
                 }
-                throw new Error("No active registration found for this activity.");
+                throw new Error("No active registration found for this activity. Please register first.");
             }
 
             const participationDoc = querySnapshot.docs[0];
             await updateDoc(doc(firestore, 'activityParticipations', participationDoc.id), {
                 status: 'completed',
-                participationDate: serverTimestamp(),
+                participationDate: serverTimestamp(), // Update timestamp to completion time
             });
 
             await addDoc(collection(firestore, 'attendance'), {
                 userId: user.uid,
                 activityId: activityId,
                 leaderId: leaderId,
-                timestamp: new Date(),
+                timestamp: serverTimestamp(),
                 status: 'completed',
             });
 
             forceRefetch();
             setCompletedActivity({ id: activityId, name: activityDetails.name });
             setIsSuccessAlertOpen(true);
-
 
         } catch (error: any) {
             toast({
@@ -228,7 +227,7 @@ export default function HistoryPage() {
                                     <TableHead>Leader Details</TableHead>
                                     <TableHead>Activity Date</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead>Date Joined</TableHead>
+                                    <TableHead>Date Joined/Completed</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
