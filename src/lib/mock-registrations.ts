@@ -12,29 +12,29 @@ const versovaCleanupId = '7';
 const powaiPlantationId = '8';
 
 
-// Helper function to create a date in a specific month of 2024 (past events)
-const createPastDate = (month: number, day: number) => `2024-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T10:00:00Z`;
+// Helper function to create a date in a specific month of 2025 (past events)
+const createPastDate = (month: number, day: number) => `2025-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T10:00:00Z`;
 
 // Helper function to create a date for upcoming events in 2025
 const createUpcomingDate = (month: number, day: number) => `2025-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T10:00:00Z`;
 
 
-// --- JULY 2024 --- (Status: completed)
+// --- JULY 2025 --- (Status: completed)
 const julyRegistrations: ActivityParticipation[] = [
     { id: 'mock-reg-jul-ewaste-1', userId: 'mock-user-jul-1', activityId: eWasteActivityId, userName: 'Ravi Verma', userEmail: 'ravi.verma@example.com', participationDate: createPastDate(7, 15), status: 'completed' },
     { id: 'mock-reg-jul-ewaste-2', userId: 'mock-user-jul-2', activityId: eWasteActivityId, userName: 'Sunita Rao', userEmail: 'sunita.rao@example.com', participationDate: createPastDate(7, 15), status: 'completed' },
 ];
 
-// --- AUGUST 2024 --- (Status: completed)
+// --- AUGUST 2025 --- (Status: completed)
 const augustRegistrations: ActivityParticipation[] = [
     { id: 'mock-reg-aug-aware-1', userId: 'mock-user-aug-1', activityId: awarenessActivityId, userName: 'Deepa Khanna', userEmail: 'deepa.khanna@example.com', participationDate: createPastDate(8, 15), status: 'completed' },
     { id: 'mock-reg-aug-aware-2', userId: 'mock-user-aug-2', activityId: awarenessActivityId, userName: 'Sanjay Reddy', userEmail: 'sanjay.reddy@example.com', participationDate: createPastDate(8, 15), status: 'completed' },
 ];
 
-// --- SEPTEMBER 2024 ---
+// --- SEPTEMBER 2025 ---
 // No activities scheduled for September 15th in the new data
 
-// --- OCTOBER 2024 ---
+// --- OCTOBER 2025 ---
 const octoberRegistrations: ActivityParticipation[] = [
     // Waste Segregation Drive on Oct 15
     { id: 'mock-reg-oct-wsd-1', userId: 'mock-user-oct-1', activityId: wasteSegregationDriveId, userName: 'Alok Nath', userEmail: 'alok.nath@example.com', participationDate: createPastDate(10, 15), status: 'completed' },
